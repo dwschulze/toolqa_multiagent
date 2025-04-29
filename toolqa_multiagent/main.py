@@ -1,11 +1,20 @@
 import argparse
 import itertools
 import logging
+import logging.config
+import os
 
+import yaml
 from jsonlines import jsonlines
 
 import toolqa_agent_utils
 from toolqa_multiagent import agenda, flight
+
+os.makedirs('logs', exist_ok=True)
+
+with open('logging_config.yaml', 'r') as f:
+    config = yaml.safe_load(f.read())
+    logging.config.dictConfig(config)
 
 logger = logging.getLogger(__name__)
 
@@ -41,9 +50,9 @@ def load_questions(questions_params):
                     }
                     questions.append(question)
                 except jsonlines.InvalidLineError as e:
-                    print(f"Error on line {line_number}: {e}")
+                    logger.error(f"Error on line {line_number}: {e}")
                 except Exception as e:
-                    print(f"Unexpected error on line {line_number}: {e}")
+                    logger.error(f"Unexpected error on line {line_number}: {e}")
 
     return questions
 
@@ -79,7 +88,7 @@ def main():
             questions_params.append((domain, hardness, start_index, num_questions))
 
     if len(questions_params) == 0:
-        print("No question parameters provided")
+        logger.error("No question parameters provided")
         exit(1)
 
     questions = load_questions(questions_params)

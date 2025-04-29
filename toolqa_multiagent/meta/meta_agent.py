@@ -1,4 +1,7 @@
+import logging
+
+logger = logging.getLogger(__name__)
 
 def solve_questions(questions, args):
-    print(f"{len(questions)} questions")
-    print(questions)
+    logger.info(f"{len(questions)} questions")
+    logger.info(questions)

@@ -1,6 +1,10 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
 def run_flight_agent(questions, args):
-    print("run_flight_agent")
-    print(f"{len(questions)} questions")
-    print(questions)
+    logger.info("run_flight_agent")
+    logger.info(f"{len(questions)} questions")
+    logger.info(questions)
     return None
 

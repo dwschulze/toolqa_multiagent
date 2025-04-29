@@ -1,5 +1,9 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
 def run_agenda_agent(questions, args):
-    print("run_agenda_agent")
-    print(f"{len(questions)} questions")
-    print(questions)
+    logger.info("run_agenda_agent")
+    logger.info(f"{len(questions)} questions")
+    logger.info(questions)
     return None

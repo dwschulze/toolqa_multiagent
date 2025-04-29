@@ -1,5 +1,7 @@
+import logging
 from pathlib import Path
 
+logger = logging.getLogger(__name__)
 
 def get_data_path():
     return Path(__file__).parent.parent.joinpath('data')

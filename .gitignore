@@ -1,0 +1,4 @@
+.idea/
+data/external_corpus/
+__pycache__
+*.iml

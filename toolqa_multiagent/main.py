@@ -16,12 +16,12 @@ def parse_questions(arg):
     except (ValueError, TypeError):
         raise argparse.ArgumentTypeError("Questions must be domain, hardness, start index and number of questions")
 
-def load_questions(questions_tuples):
+def load_questions(questions_params):
 
     data_dir = toolqa_agent_utils.get_data_path()
     questions = []
-    for questions_tuple in questions_tuples:
-        domain, hardness, start_index, num_questions = questions_tuple
+    for questions_param in questions_params:
+        domain, hardness, start_index, num_questions = questions_param
         # question_file = data_dir + "/questions/" + hardness + "/" + domain + "-" + hardness + ".jsonl"
         questions_file = "{}/questions/{}/{}-{}.jsonl".format(data_dir, hardness, domain, hardness)
         with jsonlines.open(questions_file) as reader:
@@ -75,22 +75,22 @@ def main():
     if args.debug:
         logger.setLevel(logging.DEBUG)
 
-    questions = []
+    questions_params = []
     if args.questions:
         for domain, hardness, start_index, num_questions in args.questions:
-            questions.append((domain, hardness, start_index, num_questions))
+            questions_params.append((domain, hardness, start_index, num_questions))
 
-    if len(questions) == 0:
-        print("No questions provided")
+    if len(questions_params) == 0:
+        print("No question parameters provided")
         exit(1)
 
-    loaded_questions = load_questions(questions)
+    questions = load_questions(questions_params)
 
-    # meta.meta_agent.solve_questions(loaded_questions, args)
+    # meta.meta_agent.solve_questions(questions, args)
 
     # These are development shortcuts
-    solve_flight_questions(loaded_questions, args)
-    solve_agenda_questions(loaded_questions, args)
+    solve_flight_questions(questions, args)
+    solve_agenda_questions(questions, args)
 
 
 if __name__ == '__main__':

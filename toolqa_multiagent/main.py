@@ -47,19 +47,17 @@ def load_questions(questions_params):
 
     return questions
 
-# --questions is a tuple of the form domain,hardness,start_index,num_questions that is
-# comma separated with no spaces.
-# python main.py --questions flight,easy,15,15 --questions agenda,hard,10,20
 def solve_flight_questions(loaded_questions, args):
     _, flight_questions = toolqa_agent_utils.separate_questions(loaded_questions)
     flight.flight_agent.run_flight_agent(flight_questions, args)
-
 
 def solve_agenda_questions(loaded_questions, args):
     agenda_questions, _ = toolqa_agent_utils.separate_questions(loaded_questions)
     agenda.agenda_agent.run_agenda_agent(agenda_questions, args)
 
-
+# --questions is a tuple of the form domain,hardness,start_index,num_questions that is
+# comma separated with no spaces.
+# python main.py --questions flight,easy,15,15 --questions agenda,hard,10,20
 def main():
     parser = argparse.ArgumentParser(description="Run the ReAct agent with optional entity summarization on the Agenda dataset")
     parser.add_argument("--model", type=str, default="gpt-4o", help="The OpenAI model to use")

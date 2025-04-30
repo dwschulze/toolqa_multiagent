@@ -74,12 +74,23 @@ class FlightReActAgent:
 
     #     Do I need an agent_reset() func?
 
-    def answer_question(self, question_dict: dict):
+    def answer_question(self, question_dict: dict) -> dict:
         self.question = question_dict['question']
         self.correct_answer = question_dict['answer']
 
         while not self.is_halted() and not self.is_finished():
             self.step()
+
+        result_dict = {
+            "question_id": question_dict['id'],
+            "question": self.question,
+            "steps": 0, #len(self.conversation_logs[conversation_id]["steps"]),
+            "final_answer": self.answer,
+            "expected_answer": question_dict['answer'],
+            "is_correct": self.is_correct()
+        }
+
+        return result_dict
 
     def step(self):
         self.step_n += 1

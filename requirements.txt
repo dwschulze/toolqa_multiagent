@@ -1,2 +1,7 @@
 jsonlines
+langchain
+langchain-openai
+openai
+pandas
 PyYAML
+tiktoken

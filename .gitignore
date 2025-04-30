@@ -1,4 +1,4 @@
 .idea/
-data/external_corpus/
+data/external_corpus/*
 __pycache__
 *.iml

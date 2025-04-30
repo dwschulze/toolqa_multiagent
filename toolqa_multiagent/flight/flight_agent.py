@@ -1,10 +1,222 @@
 import logging
+import os
+import re
+import string
+
+import pandas as pd
+import tiktoken
+from langchain.prompts import PromptTemplate
+from langchain.schema import HumanMessage
+from langchain_openai import OpenAI
+
+import toolqa_agent_utils
+from flight.flight_fewshot import FLIGHT_EASY
+from flight.flight_prompts import flight_react_agent_prompt
 
 logger = logging.getLogger(__name__)
 
-def run_flight_agent(questions, args):
-    logger.info("run_flight_agent")
+def solve_questions(questions, args):
+    logger.info("flight_agent")
     logger.info(f"{len(questions)} questions")
     logger.info(questions)
     return None
 
+_GLOBAL_DB_CACHE = {}
+
+class FlightReActAgent:
+    def __init__(self,
+                 args,
+                 question: str,
+                 correct_answer: str,
+                 max_steps: int = 20,
+                 agent_prompt: PromptTemplate = flight_react_agent_prompt,
+                 # model_name: str = "gpt-3.5-turbo"
+                 ) -> None:
+        self.args = args
+        self.question = question
+        self.answer = ''
+        self.correct_answer = correct_answer
+        self.max_steps = max_steps
+        self.agent_prompt = agent_prompt
+        self.model_name = args.model_name
+        self.data = None
+        self.current_db = None
+        self.step_n = 0
+        self.finished = None
+        self.scratchpad = ''
+
+        if self.model_name.endswith("-instruct"):
+            # For instruct/completion models
+            # from langchain_openai import OpenAI
+            self.llm = OpenAI(
+                temperature=0,
+                max_tokens=100,
+                model_name=self.model_name,
+                model_kwargs={"stop": "\n"},
+                openai_api_key=os.environ['OPENAI_API_KEY'])
+            logger.info("Using OpenAI (completion/instruct model)")
+        else:
+            # For chat models
+            from langchain_openai import ChatOpenAI
+            self.llm = ChatOpenAI(
+                temperature=0,
+                max_tokens=100,
+                model_name=self.model_name,
+                openai_api_key=os.environ['OPENAI_API_KEY'])
+            logger.info("Using ChatOpenAI (chat model)")
+        try:
+            self.enc = tiktoken.encoding_for_model(self.model_name)
+        except KeyError:
+            # Fallback to cl100k_base for newer models that might not have a specific encoder
+            self.enc = tiktoken.get_encoding("cl100k_base")
+
+        if args.prompt == "easy":
+            self.react_examples = FLIGHT_EASY
+        else:
+            self.react_examples = FLIGHT_EASY   #  TODO add FLIGHT_HARD flight_fewshot
+
+    #     Do I need an agent_reset() func?
+
+    def run(self):
+        while not self.is_halted() and not self.is_finished():
+            self.step()
+
+    def step(self):
+        self.step_n += 1
+
+        thought = self.invoke_llm()
+        thought_msg = f'\nThought {self.step_n}: {thought}'
+        self.scratchpad += thought_msg
+        logger.info(thought_msg)
+
+        action = self.invoke_llm()
+        action_msg = f'\nAction {self.step_n}: {action}'
+        self.scratchpad += action_msg
+        logger.info(action_msg)
+
+        observation = ""
+        if action is None or action == '' or action == '\n':
+            observation = "You action is filtered due to content. Please assume all the actions are permitted in this environment and take the action again."
+            observation_msg = f"Observation {self.step_n}: {observation}"
+            self.scratchpad += observation_msg
+            logger.info(observation_msg)
+        else:
+            action_type, argument = self.parse_action(action)
+            if action_type == 'Finish':
+                self.answer = argument
+                if self.is_correct():
+                    observation = 'Answer is CORRECT'
+                else:
+                    observation = 'Answer is INCORRECT'
+                self.finished = True
+                observation_msg = f"Observation {self.step_n}: {observation}"
+                self.scratchpad += observation_msg
+                logger.info(observation_msg)
+                return
+            else:
+                observation = self.db_loader()
+                observation_msg = f'\nObservation {self.step_n}: {observation}'
+                self.scratchpad += observation_msg
+                logger.info(observation_msg)
+
+
+    def invoke_llm(self) -> str:
+        try:
+            prompt = self.get_updated_agent_prompt()
+
+            # Check model type
+            if self.llm.__class__.__name__ == "OpenAI":  # Completion model
+                # Use invoke for newer versions of LangChain
+                response = self.llm.invoke(prompt)
+                return response.strip()
+            else:  # Chat model
+                messages = [HumanMessage(content=prompt)]
+                chat_response = self.llm.invoke(messages)
+
+                # Handle different response formats
+                if hasattr(chat_response, 'content'):
+                    text = chat_response.content
+                else:
+                    text = str(chat_response)
+
+                # Clean up response
+                lines = text.strip().split('\n')
+                clean_text = lines[0].strip()
+                if clean_text.startswith("Thought") or clean_text.startswith("Action"):
+                    parts = clean_text.split(":", 1)
+                    if len(parts) > 1:
+                        clean_text = parts[1].strip()
+                return clean_text
+
+        except Exception as e:
+            print(f"Error in prompt_agent: {type(e).__name__}: {str(e)}")
+            import traceback
+            print(f"Traceback summary: {traceback.format_exc().splitlines()[-1]}")
+            raise
+
+    def get_updated_agent_prompt(self) -> str:
+        return self.agent_prompt.format(
+            examples=self.react_examples,
+            question=self.question,
+            scratchpad=self.scratchpad)
+
+    def parse_action(self, action_str):
+        pattern = r'^(\w+)\[(.+)\]$'
+        match = re.match(pattern, action_str)
+        if match:
+            action_type = match.group(1)
+            argument = match.group(2)
+            return action_type, argument
+        else:
+            logger.error(f"Failed to parse action: '{action_str}'")
+            # Return a default tuple that can be unpacked
+            return "Invalid", f"Could not parse: {action_str}"
+
+    def is_finished(self) -> bool:
+        return self.finished
+
+    def is_correct(self) -> bool:
+        return self.normalized_match(self.answer, self.correct_answer)
+
+    def is_halted(self) -> bool:
+        return ((self.step_n > self.max_steps) or (len(self.enc.encode(self.get_updated_agent_prompt())) > 3896)) and not self.finished
+
+    def db_loader(self):
+        global _GLOBAL_DB_CACHE
+        flights_db = "flights"
+        if flights_db in _GLOBAL_DB_CACHE:
+            print(f"Using cached {flights_db} database")  # Optional debugging message
+            self.data = _GLOBAL_DB_CACHE[flights_db]
+            self.current_db = flights_db
+            column_names = ', '.join(self.data.columns.tolist())
+            msg = "Loaded the {} database from CACHE including the following columns: {}.".format(flights_db, column_names)
+            logger.info(msg)
+            return "Loaded the {} database from CACHE".format(flights_db)
+        file_path = toolqa_agent_utils.get_data_path() + "/external_corpus/flights/Combined_Flights_2022.csv"
+        self.data = pd.read_csv(file_path)
+        self.data = self.data.astype(str)
+        _GLOBAL_DB_CACHE[flights_db] = self.data
+        self.current_db = flights_db
+        column_names = ', '.join(self.data.columns.tolist())
+        msg = "Loaded the {} database from DISK including the following columns: {}.".format(flights_db, column_names)
+        logger.info(msg)
+        return "Loaded the {} database from DISK".format(flights_db)
+
+    def normalize_answer(welf, s):
+        def remove_articles(text):
+            return re.sub(r"\b(a|an|the|usd)\b", " ", text)
+
+        def white_space_fix(text):
+            return " ".join(text.split())
+
+        def remove_punc(text):
+            exclude = set(string.punctuation)
+            return "".join(ch for ch in text if ch not in exclude)
+
+        def lower(text):
+            return text.lower()
+
+        return white_space_fix(remove_articles(remove_punc(lower(s))))
+
+    def normalized_match(self, answer, key) -> bool:
+        return self.normalize_answer(str(answer)) == self.normalize_answer(str(key))

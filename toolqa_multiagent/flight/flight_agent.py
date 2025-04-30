@@ -26,16 +26,13 @@ _GLOBAL_DB_CACHE = {}
 class FlightReActAgent:
     def __init__(self,
                  args,
-                 question: str,
-                 correct_answer: str,
                  max_steps: int = 20,
                  agent_prompt: PromptTemplate = flight_react_agent_prompt,
-                 # model_name: str = "gpt-3.5-turbo"
                  ) -> None:
         self.args = args
-        self.question = question
+        self.question = ''
         self.answer = ''
-        self.correct_answer = correct_answer
+        self.correct_answer = ''
         self.max_steps = max_steps
         self.agent_prompt = agent_prompt
         self.model_name = args.model_name
@@ -77,7 +74,10 @@ class FlightReActAgent:
 
     #     Do I need an agent_reset() func?
 
-    def run(self):
+    def answer_question(self, question_dict: dict):
+        self.question = question_dict['question']
+        self.correct_answer = question_dict['answer']
+
         while not self.is_halted() and not self.is_finished():
             self.step()
 

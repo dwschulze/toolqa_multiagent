@@ -3,6 +3,7 @@ import itertools
 import logging
 import logging.config
 import os
+import datetime
 
 import yaml
 from jsonlines import jsonlines
@@ -12,8 +13,16 @@ from toolqa_multiagent import agenda, flight
 
 os.makedirs('logs', exist_ok=True)
 
+# with open('logging_config.yaml', 'r') as f:
+#     config = yaml.safe_load(f.read())
+#     logging.config.dictConfig(config)
+
+timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
 with open('logging_config.yaml', 'r') as f:
-    config = yaml.safe_load(f.read())
+    config = yaml.safe_load(f)
+    # Add timestamps to .log file names
+    config['handlers']['file']['filename'] = f"logs/toolqa_multiagent_{timestamp}.log"
+    config['handlers']['error_file']['filename'] = f"logs/toolqa_multiagent_error_{timestamp}.log"
     logging.config.dictConfig(config)
 
 logger = logging.getLogger(__name__)
@@ -97,7 +106,7 @@ def main():
 
     # These are development shortcuts
     solve_flight_questions(questions, args)
-    solve_agenda_questions(questions, args)
+    # solve_agenda_questions(questions, args)
 
 
 if __name__ == '__main__':

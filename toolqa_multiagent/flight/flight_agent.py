@@ -22,9 +22,23 @@ def solve_questions(questions, args):
     logger.info("flight_agent")
     logger.info(f"{len(questions)} questions")
     logger.info(questions)
+
+    flight_agent = FlightReActAgent(args)
+    results = []
+    num_correct = 0
+    for question in questions:
+        logger.info(f"\n\nquestion {question['id']}: {question['question']}")
+        result = flight_agent.answer_question(question)
+        results.append(result)
+        logger.info(f"\nresult: {result}")
+        if result['is_correct'] is True:
+            num_correct += 1
+
+    percentage = num_correct / len(results)
+    logger.info(f"{percentage}% {num_correct} correct of {len(results)} questions.")
+
     return None
 
-_GLOBAL_DB_CACHE = {}
 
 class FlightReActAgent:
     def __init__(self,
@@ -39,9 +53,7 @@ class FlightReActAgent:
         self.correct_answer = ''
         self.max_steps = max_steps
         self.agent_prompt = agent_prompt
-        self.model_name = args.model_name
-        self.data = None
-        self.current_db = None
+        self.model_name = args.model
         self.step_n = 0
         self.finished = False
         self.scratchpad = ''
@@ -73,10 +85,11 @@ class FlightReActAgent:
             # Fallback to cl100k_base for newer models that might not have a specific encoder
             self.enc = tiktoken.get_encoding("cl100k_base")
 
-        if args.prompt == "easy":
-            self.react_examples = FLIGHT_EASY
-        else:
-            self.react_examples = FLIGHT_EASY   #  TODO add FLIGHT_HARD flight_fewshot
+        self.react_examples = FLIGHT_EASY
+        # if args.prompt == "easy":
+        #     self.react_examples = FLIGHT_EASY
+        # else:
+        #     self.react_examples = FLIGHT_EASY   #  TODO add FLIGHT_HARD flight_fewshot
 
 
     def answer_question(self, question_dict: dict) -> dict:
@@ -102,7 +115,7 @@ class FlightReActAgent:
         result_dict = {
             "question_id": self.question_id,
             "question": self.question,
-            "steps": 0, #len(self.conversation_logs[conversation_id]["steps"]),
+            "steps": self.step_n, #len(self.conversation_logs[conversation_id]["steps"]),
             "final_answer": self.answer,
             "expected_answer": question_dict['answer'],
             "is_correct": self.is_correct()
@@ -145,7 +158,7 @@ class FlightReActAgent:
                 else:
                     observation = 'Answer is INCORRECT'
                 self.finished = True
-                observation_msg = f"Observation {self.step_n}: {observation}"
+                observation_msg = f"\nObservation {self.step_n}: {observation}"
                 self.scratchpad += observation_msg
                 logger.info(observation_msg)
                 return
@@ -210,9 +223,9 @@ class FlightReActAgent:
                 return clean_text
 
         except Exception as e:
-            print(f"Error in prompt_agent: {type(e).__name__}: {str(e)}")
+            logger.error(f"Error in prompt_agent: {type(e).__name__}: {str(e)}")
             import traceback
-            print(f"Traceback summary: {traceback.format_exc().splitlines()[-1]}")
+            logger.error(f"Traceback summary: {traceback.format_exc().splitlines()[-1]}")
             raise
 
     def get_updated_agent_prompt(self) -> str:
@@ -234,10 +247,15 @@ class FlightReActAgent:
             return "Invalid", f"Could not parse: {action_str}"
 
     def reset(self):
+        self.question = ''
+        self.question_id = ''
+        self.answer = ''
+        self.correct_answer = ''
         self.step_n = 0
         self.finished = False
-        self.solve_question_log = {}
         self.scratchpad = ''
+        self.solve_question_log = {}
+
 
     def is_finished(self) -> bool:
         return self.finished

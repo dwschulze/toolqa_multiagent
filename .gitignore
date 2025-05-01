@@ -2,3 +2,5 @@
 data/external_corpus/*
 __pycache__
 *.iml
+logs/
+solve_question_logs/

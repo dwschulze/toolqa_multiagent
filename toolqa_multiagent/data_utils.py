@@ -58,31 +58,31 @@ class DataTools():
                 # commands[i] = commands[i].replace(' ', '')
                 if '>=' in commands[i]:
                     command = commands[i].split('>=')
-                    column_name = command[0]
-                    value = command[1]
+                    column_name = command[0].strip("'\"")
+                    value = command[1].strip("'\"")
                     self.data = self.data[self.data[column_name] >= value]
                 elif '<=' in commands[i]:
                     command = commands[i].split('<=')
-                    column_name = command[0]
-                    value = command[1]
+                    column_name = command[0].strip("'\"")
+                    value = command[1].strip("'\"")
                     self.data = self.data[self.data[column_name] <= value]
                 elif '>' in commands[i]:
                     command = commands[i].split('>')
-                    column_name = command[0]
-                    value = command[1]
+                    column_name = command[0].strip("'\"")
+                    value = command[1].strip("'\"")
                     self.data = self.data[self.data[column_name] > value]
                 elif '<' in commands[i]:
                     command = commands[i].split('<')
-                    column_name = command[0]
-                    value = command[1]
+                    column_name = command[0].strip("'\"")
+                    value = command[1].strip("'\"")
                     self.data = self.data[self.data[column_name] < value]
                 elif '=' in commands[i]:
                     command = commands[i].split('=')
-                    column_name = command[0]
-                    value = command[1]
+                    column_name = command[0].strip("'\"")
+                    value = command[1].strip("'\"")
                     self.data = self.data[self.data[column_name] == value]
                 else:
-                    self.data = ''
+                    # self.data = ''
                     logger.error(f"invalid command: {commands[i]}")
 
                 if len(self.data) == 0:
@@ -119,8 +119,11 @@ if __name__ == "__main__":
         logger.info(db.db_loader('flights'))
         logger.info("Successfully loaded flights database")
 
-        logger.info(db.data_filter(
-            'IATA_Code_Marketing_Airline=AA, Flight_Number_Marketing_Airline=5647, Origin=BUF, Dest=PHL, FlightDate=2022-04-20'))
+        # logger.info(db.data_filter(
+        #     'IATA_Code_Marketing_Airline=AA, Flight_Number_Marketing_Airline=5647, Origin=BUF, Dest=PHL, FlightDate=2022-04-20'))
+        # logger.info("Successfully filtered data")
+        s = "Flight_Number_Marketing_Airline=348, FlightDate=2022-06-29, Origin=OGG, Dest=ORD, IATA_Code_Marketing_Airline='UA'"
+        logger.info(db.data_filter(s))
         logger.info("Successfully filtered data")
 
         logger.info(db.get_value('DepTime'))

@@ -87,24 +87,16 @@ class DataTools():
 
                 if len(self.data) == 0:
                     self.data = backup_data
-                    return "No data found for the filtering query {}.".format(commands[i])
-            except:
-                return "we have failed when conducting the {} command. Please make changes.".format(commands[i])
+                    msg = "No data found for the filtering query {}.".format(commands[i])
+                    logger.error(msg)
+                    return msg
 
-        current_length = len(self.data)
-        if len(self.data) > 0:
-            return "Found {} data rows.".format(current_length)
-        else:
-            # convert to strings, with comma as column separator and '\n' as row separator
-            return_answer = []
-            for i in range(len(self.data)):
-                outputs = []
-                for attr in list(self.data.columns):
-                    outputs.append(str(attr)+": "+str(self.data.iloc[i][attr]))
-                outputs = ', '.join(outputs)
-                return_answer.append(outputs)
-            return_answer = '\n'.join(return_answer)
-            return return_answer
+            except Exception as ex:
+                msg = f"Command '{commands[i]}' failed: {ex}"
+                logger.error(msg)
+                return msg
+
+        return "Found {} data rows.".format(len(self.data))
 
     def get_value(self, argument):
         column = argument
@@ -113,11 +105,6 @@ class DataTools():
         else:
             return ', '.join(self.data[column].tolist())
 
-# if __name__ == "__main__":
-#     db = DataTools()
-#     print(db.db_loader('flights'))
-#     print(db.data_filter('IATA_Code_Marketing_Airline=AA, Flight_Number_Marketing_Airline=5647, Origin=BUF, Dest=PHL, FlightDate=2022-04-20'))
-#     print(db.get_value('DepTime'))
 
 if __name__ == "__main__":
     # Setup basic logging configuration for testing

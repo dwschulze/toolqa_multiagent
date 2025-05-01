@@ -66,6 +66,7 @@ from meta import meta_agent
 from agenda import agenda_agent
 from flight import flight_agent
 from yelp import yelp_agent
+import time
 
 # Configure logging
 log_dir = "logs"
@@ -300,6 +301,8 @@ def main():
                 "is_correct": False,
                 "error": str(e)
             })
+        # be nice
+        time.sleep(1)
 
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
@@ -312,8 +315,8 @@ def main():
             assessment['meta'][hardness]['correct'] += 1
             assessment['meta'][hardness]['total'] += 1
         else:
-            assessment[domain][hardness]['correct'] += 0
-            assessment[domain][hardness]['total'] += 1
+            assessment['meta'][hardness]['correct'] += 0
+            assessment['meta'][hardness]['total'] += 1
         if result['is_correct']:
             assessment[domain][hardness]['correct'] += 1
             assessment[domain][hardness]['total'] += 1

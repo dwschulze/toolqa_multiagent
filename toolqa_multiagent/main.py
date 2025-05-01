@@ -235,11 +235,11 @@ def main():
                         use_entity_summary=args.use_entity_summary,
                         logger =logger
                         )
-                    result = agenda_agent_.solve_question(question['question'])
+                    result = agenda_agent_.solve_question(question)
                     # expect result to be a dict with keys at least "is_correct", "final_answer"
                 else:
                     #use agenda_agent to solve the current question
-                    result = agenda_agent_.solve_question(question['question'])
+                    result = agenda_agent_.solve_question(question)
             elif specialized_agent == "Flight":
                 logger.info("invoking Flights agent to answer the question")
                 if not (flight_agent_):
@@ -248,10 +248,10 @@ def main():
                         args = args,
                         model = args.model,
                     )
-                    result = flight_agent_.answer_question(question['question'])
+                    result = flight_agent_.answer_question(question)
                     # expect result to be a dict with keys "is_correct", "final_answer"
                 else:
-                    result = flight_agent_.answer_question(question['question'])
+                    result = flight_agent_.answer_question(question)
             elif specialized_agent == "Yelp":
                 logger.info("invoking Yelp agent to answer the question")
                 if not(yelp_agent_):
@@ -260,9 +260,9 @@ def main():
                         max_steps=args.max_steps,
                         logger =logger
                     )
-                    result = yelp_agent_.solve_question(question['question'])
+                    result = yelp_agent_.solve_question(question)
                 else:
-                    result = yelp_agent_.solve_question(question['question'])
+                    result = yelp_agent_.solve_question(question)
             else:
                 logger.error("Error: unsupported specialized agent to answer the question. Skipping")
                 results.append({

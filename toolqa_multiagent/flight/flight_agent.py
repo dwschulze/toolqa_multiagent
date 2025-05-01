@@ -1,7 +1,9 @@
+import json
 import logging
 import os
 import re
 import string
+from datetime import datetime
 
 import pandas as pd
 import tiktoken
@@ -31,6 +33,7 @@ class FlightReActAgent:
                  ) -> None:
         self.args = args
         self.question = ''
+        self.question_id = ''
         self.answer = ''
         self.correct_answer = ''
         self.max_steps = max_steps
@@ -39,8 +42,9 @@ class FlightReActAgent:
         self.data = None
         self.current_db = None
         self.step_n = 0
-        self.finished = None
+        self.finished = False
         self.scratchpad = ''
+        self.solve_question_log = {}
 
         if self.model_name.endswith("-instruct"):
             # For instruct/completion models
@@ -72,17 +76,29 @@ class FlightReActAgent:
         else:
             self.react_examples = FLIGHT_EASY   #  TODO add FLIGHT_HARD flight_fewshot
 
-    #     Do I need an agent_reset() func?
 
     def answer_question(self, question_dict: dict) -> dict:
+        self.reset()
         self.question = question_dict['question']
         self.correct_answer = question_dict['answer']
+        if 'qid' in question_dict:
+            self.question_id = question_dict['qid']
+        elif 'id' in question_dict:
+            self.question_id = question_dict['id']
+        else:
+            msg = f"Question dictionary must contain either 'qid' or 'id' key: {question_dict}"
+            logger.error(msg)
+            self.answer = msg
+            self.solve_question_log['error_msg'] = msg
+            self.finished = True
 
         while not self.is_halted() and not self.is_finished():
             self.step()
 
+        self._save_solve_question_log()
+
         result_dict = {
-            "question_id": question_dict['id'],
+            "question_id": self.question_id,
             "question": self.question,
             "steps": 0, #len(self.conversation_logs[conversation_id]["steps"]),
             "final_answer": self.answer,
@@ -107,10 +123,17 @@ class FlightReActAgent:
 
         observation = ""
         if action is None or action == '' or action == '\n':
-            observation = "You action is filtered due to content. Please assume all the actions are permitted in this environment and take the action again."
-            observation_msg = f"Observation {self.step_n}: {observation}"
-            self.scratchpad += observation_msg
-            logger.info(observation_msg)
+            observation = "No action."
+        elif "PythonInterpreter" in action:
+            action_type = 'PythonInterpreter'
+            argument = action[18:-1]
+            try:
+                observation = toolqa_agent_utils.exec_python_code(argument)
+            except Exception as e:
+                observation = f"An error occurred executing this python code {argument}: {e}"
+        elif '], ' in action:
+            # action_type, argument = parse_action(action)
+            observation = f"You are sending multiple actions at once: {action}"
         else:
             action_type, argument = self.parse_action(action)
             if action_type == 'Finish':
@@ -124,12 +147,39 @@ class FlightReActAgent:
                 self.scratchpad += observation_msg
                 logger.info(observation_msg)
                 return
-            else:
+            elif action_type == 'Calculate':
+                try:
+                    observation = str(toolqa_agent_utils.WolframAlphaCalculator(argument)).strip('\n').strip()
+                except Exception as e:
+                    msg = f'Mathematical Expression {argument} threw exception: {e}'
+                    logger.error(msg)
+                    observation = msg
+            elif action_type == 'LoadDB':
                 observation = self.db_loader()
-                observation_msg = f'\nObservation {self.step_n}: {observation}'
-                self.scratchpad += observation_msg
-                logger.info(observation_msg)
+            # elif action_type == 'FilterDB':
+            #     try:
+            #         observation = self.table_toolkits.data_filter(argument)
+            #     except openai.RateLimitError:
+            #         observation = f'OpenAI API Rate Limit Exceeded. Please try again.'
+            #     except Exception as e:
+            #         print(e)
+            #         observation = f'There is something wrong with the arguments you send for filtering. Please modify it.'
+            #
+            # elif action_type == 'GetValue':
+            #     try:
+            #         observation = self.table_toolkits.get_value(argument)
+            #     except openai.RateLimitError:
+            #         observation = f'OpenAI API Rate Limit Exceeded. Please try again.'
+            #     except:
+            #         observation = f'The value you are querying does not exist. Please modify it.'
+            else:
+                msg = f'Invalid Action {action_type}'
+                observation = msg
+                logger.error(msg)
 
+        observation_msg = f'\nObservation {self.step_n}: {observation}'
+        self.scratchpad += observation_msg
+        logger.info(observation_msg)
 
     def invoke_llm(self) -> str:
         try:
@@ -183,6 +233,12 @@ class FlightReActAgent:
             # Return a default tuple that can be unpacked
             return "Invalid", f"Could not parse: {action_str}"
 
+    def reset(self):
+        self.step_n = 0
+        self.finished = False
+        self.solve_question_log = {}
+        self.scratchpad = ''
+
     def is_finished(self) -> bool:
         return self.finished
 
@@ -213,7 +269,7 @@ class FlightReActAgent:
         logger.info(msg)
         return "Loaded the {} database from DISK".format(flights_db)
 
-    def normalize_answer(welf, s):
+    def normalize_answer(self, s):
         def remove_articles(text):
             return re.sub(r"\b(a|an|the|usd)\b", " ", text)
 
@@ -231,3 +287,13 @@ class FlightReActAgent:
 
     def normalized_match(self, answer, key) -> bool:
         return self.normalize_answer(str(answer)) == self.normalize_answer(str(key))
+
+    def _save_solve_question_log(self):
+        dir_name = "solve_question_logs"
+        os.makedirs(dir_name, exist_ok=True)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
+        log_file_name = f"{timestamp}-{self.question_id}.json"
+        log_path = os.path.join(dir_name, log_file_name)
+        with open(log_path, "w", encoding="utf-8") as f:
+            json.dump(self.solve_question_log, f, indent=2)
+        logger.info(f"solve_question_log saved to {log_path}")

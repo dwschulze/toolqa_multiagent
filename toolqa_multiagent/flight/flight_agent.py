@@ -11,6 +11,7 @@ from langchain.prompts import PromptTemplate
 from langchain.schema import HumanMessage
 from langchain_openai import OpenAI
 
+import data_utils
 import toolqa_agent_utils
 from flight.flight_fewshot import FLIGHT_EASY
 from flight.flight_prompts import flight_react_agent_prompt
@@ -45,6 +46,7 @@ class FlightReActAgent:
         self.finished = False
         self.scratchpad = ''
         self.solve_question_log = {}
+        self.data_tools_class = data_utils.DataTools()
 
         if self.model_name.endswith("-instruct"):
             # For instruct/completion models
@@ -155,23 +157,21 @@ class FlightReActAgent:
                     logger.error(msg)
                     observation = msg
             elif action_type == 'LoadDB':
-                observation = self.db_loader()
-            # elif action_type == 'FilterDB':
-            #     try:
-            #         observation = self.table_toolkits.data_filter(argument)
-            #     except openai.RateLimitError:
-            #         observation = f'OpenAI API Rate Limit Exceeded. Please try again.'
-            #     except Exception as e:
-            #         print(e)
-            #         observation = f'There is something wrong with the arguments you send for filtering. Please modify it.'
-            #
-            # elif action_type == 'GetValue':
-            #     try:
-            #         observation = self.table_toolkits.get_value(argument)
-            #     except openai.RateLimitError:
-            #         observation = f'OpenAI API Rate Limit Exceeded. Please try again.'
-            #     except:
-            #         observation = f'The value you are querying does not exist. Please modify it.'
+                observation = self.data_tools_class.db_loader(target_db="flights")
+            elif action_type == 'FilterDB':
+                try:
+                    observation = self.data_tools_class.data_filter(argument)
+                except Exception as e:
+                    msg = f'data_filter failed for argument {argument}: {e}'
+                    logger.error(msg)
+                    observation = msg
+            elif action_type == 'GetValue':
+                try:
+                    observation = self.data_tools_class.get_value(argument)
+                except Exception as e:
+                    msg = f'get_value failed for argument {argument}: {e}'
+                    logger.error(msg)
+                    observation = msg
             else:
                 msg = f'Invalid Action {action_type}'
                 observation = msg
@@ -247,27 +247,6 @@ class FlightReActAgent:
 
     def is_halted(self) -> bool:
         return ((self.step_n > self.max_steps) or (len(self.enc.encode(self.get_updated_agent_prompt())) > 3896)) and not self.finished
-
-    def db_loader(self):
-        global _GLOBAL_DB_CACHE
-        flights_db = "flights"
-        if flights_db in _GLOBAL_DB_CACHE:
-            print(f"Using cached {flights_db} database")  # Optional debugging message
-            self.data = _GLOBAL_DB_CACHE[flights_db]
-            self.current_db = flights_db
-            column_names = ', '.join(self.data.columns.tolist())
-            msg = "Loaded the {} database from CACHE including the following columns: {}.".format(flights_db, column_names)
-            logger.info(msg)
-            return "Loaded the {} database from CACHE".format(flights_db)
-        file_path = toolqa_agent_utils.get_data_path() + "/external_corpus/flights/Combined_Flights_2022.csv"
-        self.data = pd.read_csv(file_path)
-        self.data = self.data.astype(str)
-        _GLOBAL_DB_CACHE[flights_db] = self.data
-        self.current_db = flights_db
-        column_names = ', '.join(self.data.columns.tolist())
-        msg = "Loaded the {} database from DISK including the following columns: {}.".format(flights_db, column_names)
-        logger.info(msg)
-        return "Loaded the {} database from DISK".format(flights_db)
 
     def normalize_answer(self, s):
         def remove_articles(text):

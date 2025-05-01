@@ -1,3 +1,4 @@
+
 FLIGHT_EASY = """Question: How many extra minutes did the DL1575 flight take from ATL to MCO on 2022-01-12?
 Thought 1: This is a question related to flights. We need to load the flights database.
 Action 1: LoadDB[flights]

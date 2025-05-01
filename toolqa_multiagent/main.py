@@ -226,6 +226,20 @@ def main():
                     "error": "no agent"
                     })
                 continue
+        except Exception as e:
+            logger.error(f"Error processing question {question.get('qid', 'unknown')}: {str(e)}")
+            print(f"ERROR: {str(e)}")
+            results.append({
+                "question_id": question.get("qid", "unknown"),
+                "question": question.get("question", ""),
+                "agent": "no agent",
+                "final_answer": None,
+                "expected_answer": question['answer'],
+                "is_correct": False,
+                "error": str(e)
+            })
+            continue
+        try:   
             if specialized_agent == "Agenda":
                 logger.info("invoking Agenda agent to answer the question")
                 if not(agenda_agent_):
@@ -295,7 +309,7 @@ def main():
             results.append({
                 "question_id": question.get("qid", "unknown"),
                 "question": question.get("question", ""),
-                "agent": "no agent",
+                "agent": specialized_agent,
                 "final_answer": None,
                 "expected_answer": question['answer'],
                 "is_correct": False,

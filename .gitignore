@@ -4,3 +4,4 @@ __pycache__
 *.iml
 logs/
 solve_question_logs/
+dean.main.py

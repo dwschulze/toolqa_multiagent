@@ -1,8 +1,12 @@
+chromadb
+dotenv
 jsonlines
 langchain
 langchain-openai
+mysql-connector-python
 openai
 pandas
 PyYAML
 tiktoken
 wolframalpha
+yelp

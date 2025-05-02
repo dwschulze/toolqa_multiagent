@@ -51,7 +51,7 @@ class MetaAgent:
         self.db_user = os.getenv("DB_USER")
         self.db_pwd = os.getenv("DB_PWD")
         self.using_chroma_db = False
-        # self.agenda_db = False
+        self.agenda_db = False
         self.flights_db = False
         self.yelp_db = False
         self.logger = logger
@@ -99,14 +99,14 @@ class MetaAgent:
 
         # check other required knowledge bases
         # print("checking flights knowledge base")
-        self.logger.info("checking flights knowledge base")
-        data_dir = Path(__file__).parent.parent.parent.joinpath('data')
-        file_path = f"{data_dir}/external_corpus/flights/Combined_Flights_2022.csv"
-        if not(os.path.isfile(file_path)):
-            # print("XX Could not find knowledge base for flights data. Please check")
-            self.logger.error("XX Could not find knowledge base for flights data. Please check")
-            self.flights_db = False
-        else:
+        # self.logger.info("checking flights knowledge base")
+        # data_dir = Path(__file__).parent.parent.parent.joinpath('data')
+        # file_path = f"{data_dir}/external_corpus/flights/Combined_Flights_2022.csv"
+        # if not(os.path.isfile(file_path)):
+        #     # print("XX Could not find knowledge base for flights data. Please check")
+        #     self.logger.error("XX Could not find knowledge base for flights data. Please check")
+        #     self.flights_db = False
+        # else:
             # try:
             #     with open(file_path, 'r') as file:
             #         csv_reader = csv.reader(file)
@@ -123,8 +123,8 @@ class MetaAgent:
             #     # print(f"Not able to investigate flights knowledge base")
             #     self.logger.error(f"Not able to investigate flights knowledge base")
             #     self.flights_db = False
-            self.logger.info(f"Able to find flights knowledge base")
-            self.flights_db = True
+            # self.logger.info(f"Able to find flights knowledge base")
+            # self.flights_db = True
         
         #check knowledge base in db
         try:
@@ -134,41 +134,41 @@ class MetaAgent:
             if conn.is_connected():
                 # print(f"Able to connect to DB instance {self.db_host}")
                 self.logger.info(f"Able to connect to DB instance {self.db_host}")
-                # print("checking flights database and flights_data table")
-                # self.logger.info("checking flights database and flights_data table")
-                # try:
-                #     sql_cmd = "SELECT count(*) from flights.flights_data"
-                #     record_count = self.check_record_count(conn, sql_cmd)
-                #     if record_count > 0:
-                #         print(f"Able to connect to flights.flights_data and found {record_count} records")
-                #         self.logger.info(f"Able to connect to flights.flights_data and found {record_count} records")
-                #         self.flights_db = True
-                #     else:
-                #         print("flights.flights_data has 0 records.")
-                #         self.logger.warning("flights.flights_data has 0 records.")
-                #         self.flights_db = False
-                # except Exception as e:
-                #     print(f"XX Not able to check flights.flights_data table. Please check if the table exists.")
-                #     self.logger.error(f"XX Not able to check flights.flights_data table. Please check if the table exists.")
-                #     self.flights_db = False
-                # print("checking agenda database and agenda_data table")
-                # self.logger.info("checking agenda database and agenda_data table")
-                # try:
-                #     sql_cmd = "SELECT count(*) from agenda.agenda_data"
-                #     record_count = self.check_record_count(conn, sql_cmd)
-                #     if record_count > 0:
-                #         print(f"Able to connect to agenda.agenda_data and found {record_count} records")
-                #         self.logger.info(f"Able to connect to agenda.agenda_data and found {record_count} records")
-                #         self.agenda_db = True
-                #     else:
-                #         print("agenda.agenda_data has 0 records.")
-                #         self.logger.warning("agenda.agenda_data has 0 records.")
-                #         self.agenda_db = False
-                # except Exception as e:
-                #     print(f"XX Not able to check agenda.agenda_data table. Please check if the table exists.")
-                #     self.logger.error(f"XX Not able to check agenda.agenda_data table. Please check if the table exists.")
-                #     self.agenda_db = False
-                # print("checking yelp database and yelp_data table")
+                print("checking flights database and flights_data table")
+                self.logger.info("checking flights database and flights_data table")
+                try:
+                    sql_cmd = "SELECT count(*) from flights.flights_data"
+                    record_count = self.check_record_count(conn, sql_cmd)
+                    if record_count > 0:
+                        print(f"Able to connect to flights.flights_data and found {record_count} records")
+                        self.logger.info(f"Able to connect to flights.flights_data and found {record_count} records")
+                        self.flights_db = True
+                    else:
+                        print("flights.flights_data has 0 records.")
+                        self.logger.warning("flights.flights_data has 0 records.")
+                        self.flights_db = False
+                except Exception as e:
+                    print(f"XX Not able to check flights.flights_data table. Please check if the table exists.")
+                    self.logger.error(f"XX Not able to check flights.flights_data table. Please check if the table exists.")
+                    self.flights_db = False
+                print("checking agenda database and agenda_data table")
+                self.logger.info("checking agenda database and agenda_data table")
+                try:
+                    sql_cmd = "SELECT count(*) from agenda.agenda_data"
+                    record_count = self.check_record_count(conn, sql_cmd)
+                    if record_count > 0:
+                        print(f"Able to connect to agenda.agenda_data and found {record_count} records")
+                        self.logger.info(f"Able to connect to agenda.agenda_data and found {record_count} records")
+                        self.agenda_db = True
+                    else:
+                        print("agenda.agenda_data has 0 records.")
+                        self.logger.warning("agenda.agenda_data has 0 records.")
+                        self.agenda_db = False
+                except Exception as e:
+                    print(f"XX Not able to check agenda.agenda_data table. Please check if the table exists.")
+                    self.logger.error(f"XX Not able to check agenda.agenda_data table. Please check if the table exists.")
+                    self.agenda_db = False
+                print("checking yelp database and yelp_data table")
                 self.logger.info("checking yelp database and yelp_data table")
                 try:
                     sql_cmd = "SELECT count(*) from yelp.yelp_data"
@@ -269,4 +269,3 @@ Your job is to invoke the proper subagent based on the user question. Your respo
 The available agents are Agenda, Flight, and Yelp"""
 
         return guidelines
-    

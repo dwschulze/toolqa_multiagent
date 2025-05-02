@@ -115,10 +115,11 @@ def flights_table_query(col_names: [], where_params: dict):
 
     where_clause = ''
     for key, value in where_params.items():
+        clean_value = str(value).strip("'")
         if len(where_clause) == 0:
-            where_clause = f"WHERE {key}='{value}'"
+            where_clause = f"WHERE {key}='{clean_value}'"
         else:
-            where_clause = where_clause + f" AND {key}='{value}'"
+            where_clause = where_clause + f" AND {key}='{clean_value}'"
     if where_clause != '':
         sql_query += " " + where_clause
 

@@ -142,7 +142,7 @@ def load_questions(questions_params):
     return questions
 
 # --questions is a tuple of the form domain,hardness,start_index,num_questions that is comma separated with no spaces.
-# if questions arg is not provided it would default to agenda,easy,0,15,30
+# if questions arg is not provided it would default to agenda,easy,15,30
 # python main.py --questions flight,easy,15,15 --questions agenda,hard,10,20
 def main():
     parser = argparse.ArgumentParser(description="Run the multi-agent system on the Agenda, Flights and Yelp dataset from ToolQA")
@@ -178,7 +178,7 @@ def main():
         model=args.model
     )
 
-    if not(meta_agent_.using_chroma_db) or not (meta_agent_.flights_db):
+    if not(meta_agent_.using_chroma_db) or not (meta_agent_.flights_db) or not (meta_agent_.yelp_db):
         # print("Error: No knowledge base detected for question answering")
         logger.error("Error: No knowledge base detected for question answering")
         exit(1)
@@ -214,6 +214,7 @@ def main():
         logger.info(f"\n[{i+1}/{len(questions)}] Processing: {question['question']}")
         try:
             specialized_agent = meta_agent_(question['question'])
+            time.sleep(1)
             if not(specialized_agent):
                 logger.error("Error: not able to find specialized agent to answer the question. Skipping")
                 results.append({

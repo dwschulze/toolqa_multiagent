@@ -13,34 +13,10 @@ from typing import List, Dict, Any, Tuple, Optional, Union
 import mysql.connector as msql
 import wolframalpha
 
+import data_utils
+
+
 # Tools implementation
-def execute_sql(sql_cmd: str) -> str:
-    """
-    Executes sql command and returns the result
-    """
-    try:
-        conn = msql.connect(host=os.getenv("DB_HOST"), 
-                            user=os.getenv("DB_USER"), 
-                            password=os.getenv("DB_PWD"))
-        if conn.is_connected():
-            cursor = conn.cursor()
-            cursor.execute(sql_cmd)
-
-            column_names = [i[0] for i in cursor.description]
-            rows = cursor.fetchall()
-            # return rows
-            rows_string = []
-            for row in rows:
-                current_row = [column_names[i]+": "+str(row[i]) for i in range(len(row))]
-                current_row = ', '.join(current_row)
-                rows_string.append(current_row)
-            rows_string = '\n'.join(rows_string)
-        else:
-            rows_string = "not able to retrieve data from database"
-    except Exception as e:
-        rows_string = "not able to connect to database"
-
-    return rows_string
 
 def WolframAlphaCalculator(input_query: str) -> str:
     """
@@ -112,7 +88,7 @@ class YelpReActAgent:
             self.logger.info(f"[TOOL] PythonInterpreter result: {result}")
             return action_type, result
         elif action_type == "SearchDB":
-            retrieval_result = execute_sql(argument)
+            retrieval_result = data_utils.execute_sql(argument)
 
             # Log the DB search result
             self.logger.info(f"SQL RESULT:\n{''.join(['-' for _ in range(50)])}\n{retrieval_result}\n{''.join(['-' for _ in range(50)])}")

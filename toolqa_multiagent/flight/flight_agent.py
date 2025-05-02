@@ -58,7 +58,7 @@ class FlightReActAgent:
         self.finished = False
         self.scratchpad = ''
         self.solve_question_log = {}
-        self.data_tools_class = data_utils.DataTools()
+        self.data_tools_class = data_utils.DataToolsForCsv()
 
         if self.model_name.endswith("-instruct"):
             # For instruct/completion models

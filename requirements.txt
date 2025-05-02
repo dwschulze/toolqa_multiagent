@@ -9,4 +9,3 @@ pandas
 PyYAML
 tiktoken
 wolframalpha
-yelp

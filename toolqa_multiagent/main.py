@@ -64,7 +64,7 @@ import argparse
 from typing import List, Dict, Any, Tuple, Optional, Union
 from meta import meta_agent
 from agenda import agenda_agent
-from flight import flight_agent
+from flight import flight_agent_dataframe
 from yelp import yelp_agent
 import time
 
@@ -260,9 +260,8 @@ def main():
                 logger.info("invoking Flights agent to answer the question")
                 if not (flight_agent_):
                     # initialize agenda_agent and solve the current question
-                    flight_agent_ = flight_agent.FlightReActAgent(
-                        args = args,
-                        model = args.model,
+                    flight_agent_ = flight_agent_dataframe.FlightDataFrameReActAgent(
+                        args = args
                     )
                     result = flight_agent_.answer_question(question)
                     # expect result to be a dict with keys "is_correct", "final_answer"

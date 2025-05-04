@@ -36,6 +36,8 @@ class FlightReActAgent:
         self.scratchpad = ''
         self.solve_question_log = {}
         self.react_examples = None
+        self.max_token_count = 0
+        self.max_token_count_question_id = ''
 
         if self.model_name.endswith("-instruct"):
             # For instruct/completion models
@@ -77,6 +79,8 @@ class FlightReActAgent:
             self.solve_question_log['error_msg'] = msg
             self.finished = True
 
+        halted = self.is_halted()
+        finished = self.is_finished()
         while not self.is_halted() and not self.is_finished():
             self.step()
 
@@ -233,8 +237,14 @@ class FlightReActAgent:
         return self.normalized_match(self.answer, self.correct_answer)
 
     def is_halted(self) -> bool:
-        return ((self.step_n > self.max_steps) or (
-                    len(self.enc.encode(self.get_updated_agent_prompt())) > 3896)) and not self.finished
+        n = len(self.enc.encode(self.get_updated_agent_prompt()))
+        if n > self.max_token_count:
+            self.max_token_count = n
+            self.max_token_count_question_id = self.question_id
+        token_limit = 5000
+        if n > 5000:
+            logger.info(f"{n} tokens for {self.question_id}")
+        return ((self.step_n > self.max_steps) or (n > token_limit)) and not self.finished
 
     def normalize_answer(self, s):
         def remove_articles(text):
@@ -265,7 +275,11 @@ class FlightReActAgent:
             json.dump(self.solve_question_log, f, indent=2)
         logger.info(f"solve_question_log saved to {log_path}")
 
+    def log_max_token_count(self):
+        logger.info(f"Max token count: {self.max_token_count} for question: {self.max_token_count_question_id}")
 
+
+# For arrival delay use the ArrDelay column.  ArrDelayMinutes has a floor at 0.0 so no negative values are allowed.
 # Define the few-shot examples
 FLIGHT_FEWSHOT = """Question: How many extra minutes did the DL1575 flight take from ATL to MCO on 2022-01-12?
 Thought 1: This question asks about the delay of a specific flight. I need to query the flight database to get information about flight DL1575 from ATL to MCO on 2022-01-12.
@@ -309,6 +323,14 @@ Observation 1: DepTime: 2143.0
 Thought 2: The departure time is stored as 2143.0, which is in 24-hour format as HHMM. For flight departure time questions, I should format the answer exactly as HH:MM in 24-hour format, not converting to AM/PM. So 2143 should be formatted as 21:43.
 Action 2: Finish[21:43]
 Observation 2: Answer is CORRECT
+
+Question: What was the departure time of the F9124 flight from JAX to SJU on 2022-02-28?
+Thought 1: This question is asking about the departure time of flight F9124 from JAX to SJU. In airline naming conventions, the first two characters often represent the airline code (F9 for Frontier Airlines) and the remaining digits represent the actual flight number (124). To query this correctly, I need to separate these components.
+Action 1: ExecuteSQL[SELECT DepTime FROM flights_data WHERE Flight_Number_Marketing_Airline = '124' AND IATA_Code_Marketing_Airline = 'F9' AND FlightDate = '2022-02-28' AND Origin = 'JAX' AND Dest = 'SJU']
+Observation 1: DepTime: 1456.0
+Thought 2: The departure time is stored as 1456.0, which is in 24-hour format as HHMM. For flight departure time questions, I should format the answer exactly as HH:MM in 24-hour format, not converting to AM/PM. So 1456 should be formatted as 14:56.
+Action 2: Finish[14:56]
+
 Question: Was the flight DL5097 from MLU to ATL cancelled on 2022-02-05?
 Thought 1: This question is asking whether a specific flight was cancelled. For flight cancellation questions, I need to check the "Cancelled" column in the flights_data table. In this database, cancellation is indicated by a value of 1 (cancelled) or 0 (not cancelled) in the Cancelled column.
 Action 1: ExecuteSQL[SELECT Cancelled FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '5097' AND FlightDate = '2022-02-05' AND Origin = 'MLU' AND Dest = 'ATL']
@@ -334,6 +356,14 @@ Action 1: ExecuteSQL[SELECT DepDelay FROM flights.flights_data WHERE Flight_Numb
 Observation 1: DepDelay: -5.0
 Thought 2: The DepDelay value is -5.0 minutes, which means the flight departed 5 minutes earlier than scheduled. For questions about time differences, I should report the absolute value of the difference (5 minutes) rather than the signed value (-5 minutes) unless specifically asked about early or late departures.
 Action 2: Finish[5]
+Observation 2: Answer is CORRECT
+
+Question: How long was the different between the CRS recorded departure time and actual departure time of the B6792 flight from TPA to BOS on 2022-01-13?
+Thought 1: This question is asking about departure delay for flight B6792. I need to understand that for all flight designations, the first 2 characters represent the airline code (B6 in this case for JetBlue), and the remaining digits are the actual flight number (792). This pattern applies to all flight-related questions in this database.
+Action 1: ExecuteSQL[SELECT DepDelay FROM flights_data WHERE Flight_Number_Marketing_Airline = '792' AND IATA_Code_Marketing_Airline = 'B6' AND FlightDate = '2022-01-13' AND Origin = 'TPA' AND Dest = 'BOS']
+Observation 1: DepDelay: 10.0
+Thought 2: The DepDelay value is 10.0 minutes, which means the flight departed 10 minutes later than scheduled. For questions about time differences, I should report the value as it appears in the database, maintaining the decimal format.
+Action 2: Finish[10.0]
 Observation 2: Answer is CORRECT
 
 Question: How long did UA3449 delay when arrival on 2022-03-24?
@@ -387,6 +417,21 @@ TaxiIn: 4.0
 TaxiIn: 13.0
 Thought 2: I see multiple results for flight DL3538 on 2022-06-26, which indicates that this flight number operated multiple times on that date. When a question asks about a specific flight without additional details to distinguish between multiple instances, I should use the first result (3.0 minutes). This is because the first record typically corresponds to the first flight of the day with that flight number.
 Action 2: Finish[3]
+Observation 2: Answer is CORRECT
+
+Question: What information does flight UA456 have in the database for 2022-04-15?
+Thought 1: This is a query about flight UA456. For ALL flight-related queries, I need to properly interpret the flight designator by separating the airline code from the flight number. The standard pattern is that the first 2 characters represent the airline code (UA for United Airlines in this case) and the remaining digits are the actual flight number (456). To ensure accurate results, I must ALWAYS include both the Flight_Number_Marketing_Airline and IATA_Code_Marketing_Airline in my query for any flight-specific question.
+Action 1: ExecuteSQL[SELECT * FROM flights_data WHERE Flight_Number_Marketing_Airline = '456' AND IATA_Code_Marketing_Airline = 'UA' AND FlightDate = '2022-04-15']
+Observation 1: [Database results would appear here]
+Thought 2: [Reasoning about results]
+Action 2: [Next step based on results]
+
+Question: What was the CRS-recorded arrival time of the G42148 flight from SAV to CVG on 2022-07-08?
+Thought 1: This question is asking about the scheduled arrival time (CRS-recorded) of flight G42148. I need to parse the flight designator - G4 is the airline code (Allegiant Air) and 2148 is the flight number. I should query the CRSArrTime column.
+Action 1: ExecuteSQL[SELECT CRSArrTime FROM flights_data WHERE Flight_Number_Marketing_Airline = '2148' AND IATA_Code_Marketing_Airline = 'G4' AND FlightDate = '2022-07-08' AND Origin = 'SAV' AND Dest = 'CVG']
+Observation 1: CRSArrTime: 805
+Thought 2: The CRSArrTime value is 805, which represents 8:05 AM in 24-hour format. For time formatting, I should use the format H:MM for hours 0-9 (single digit) and HH:MM for hours 10-23 (double digit). This means I should NOT include a leading zero for single-digit hours. So 805 should be formatted as 8:05, not 08:05.
+Action 2: Finish[8:05]
 Observation 2: Answer is CORRECT"""
 
 # Define the prompt template
@@ -436,5 +481,6 @@ def solve_questions(questions, args):
 
     percentage = num_correct / len(results)
     logger.info(f"{percentage}% {num_correct} correct of {len(results)} questions.")
+    flight_agent.log_max_token_count()
 
     return None

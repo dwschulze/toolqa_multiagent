@@ -30,9 +30,9 @@
 {"qid": "easy-flight-0029", "question": "What is the flight number of the Southwest Airlines Co. flight from ONT to LAS on 2022-07-08?", "answer": "1452, 1683, 2007, 2078, 2663"}
 {"qid": "easy-flight-0030", "question": "How long was the different between the CRS recorded departure time and actual departure time of the DL5273 flight from JFK to CVG on 2022-03-29?", "answer": "5"}
 {"qid": "easy-flight-0031", "question": "How long was the different between the CRS recorded departure time and actual departure time of the WN573 flight from PHX to SMF on 2022-04-15?", "answer": "30"}
-{"qid": "easy-flight-0032", "question": "How long was the different between the CRS recorded departure time and actual departure time of the DL3826 flight from LAX to ABQ on 2022-06-15?", "answer": "6"}
-{"qid": "easy-flight-0033", "question": "How long was the different between the CRS recorded departure time and actual departure time of the B6792 flight from TPA to BOS on 2022-01-13?", "answer": "44"}
-{"qid": "easy-flight-0034", "question": "How long was the different between the CRS recorded departure time and actual departure time of the DL5233 flight from MSP to CVG on 2022-07-21?", "answer": "53"}
+{"qid": "easy-flight-0032", "question": "How long was the different between the CRS recorded departure time and actual departure time of the DL3826 flight from LAX to ABQ on 2022-06-15?", "answer": "-6"}
+{"qid": "easy-flight-0033", "question": "How long was the different between the CRS recorded departure time and actual departure time of the B6792 flight from TPA to BOS on 2022-01-13?", "answer": "-4"}
+{"qid": "easy-flight-0034", "question": "How long was the different between the CRS recorded departure time and actual departure time of the DL5233 flight from MSP to CVG on 2022-07-21?", "answer": "13"}
 {"qid": "easy-flight-0035", "question": "How long was the different between the CRS recorded departure time and actual departure time of the DL712 flight from ATL to IND on 2022-06-08?", "answer": "2"}
 {"qid": "easy-flight-0036", "question": "How long was the different between the CRS recorded departure time and actual departure time of the AA2020 flight from TPA to CLT on 2022-02-07?", "answer": "3"}
 {"qid": "easy-flight-0037", "question": "How long was the different between the CRS recorded departure time and actual departure time of the UA3430 flight from EWR to RDU on 2022-06-10?", "answer": "11"}
@@ -46,7 +46,7 @@
 {"qid": "easy-flight-0045", "question": "How long did G42595 delay when arrival on 2022-04-03?", "answer": "62.0"}
 {"qid": "easy-flight-0046", "question": "How long did WN2519 delay when arrival on 2022-02-21?", "answer": "3.0"}
 {"qid": "easy-flight-0047", "question": "How long did DL3541 delay when arrival on 2022-04-24?", "answer": "399.0"}
-{"qid": "easy-flight-0048", "question": "How long did UA5864 delay when arrival on 2022-01-24?", "answer": "0.0"}
+{"qid": "easy-flight-0048", "question": "How long did UA5864 delay when arrival on 2022-01-24?", "answer": "-24.0"}
 {"qid": "easy-flight-0049", "question": "How long did AS3388 delay when arrival on 2022-02-12?", "answer": "28.0"}
 {"qid": "easy-flight-0050", "question": "How many extra minutes did the WN2522 flight take from ECP to ATL on 2022-03-27?", "answer": "-10.0"}
 {"qid": "easy-flight-0051", "question": "How many extra minutes did the DL2058 flight take from MCO to RDU on 2022-04-13?", "answer": "-10.0"}

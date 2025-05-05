@@ -36,8 +36,8 @@ class FlightReActAgent:
         self.scratchpad = ''
         self.solve_question_log = {}
         self.react_examples = None
-        self.max_token_count = 0
-        self.max_token_count_question_id = ''
+        self.max_tokens = 6000
+        self.excess_tokens = {}
 
         if self.model_name.endswith("-instruct"):
             # For instruct/completion models
@@ -238,13 +238,10 @@ class FlightReActAgent:
 
     def is_halted(self) -> bool:
         n = len(self.enc.encode(self.get_updated_agent_prompt()))
-        if n > self.max_token_count:
-            self.max_token_count = n
-            self.max_token_count_question_id = self.question_id
-        token_limit = 5000
-        if n > 5000:
+        if n > self.max_tokens:
+            self.excess_tokens[self.question_id] = n
             logger.info(f"{n} tokens for {self.question_id}")
-        return ((self.step_n > self.max_steps) or (n > token_limit)) and not self.finished
+        return ((self.step_n > self.max_steps) or (n > self.max_tokens)) and not self.finished
 
     def normalize_answer(self, s):
         def remove_articles(text):
@@ -276,7 +273,9 @@ class FlightReActAgent:
         logger.info(f"solve_question_log saved to {log_path}")
 
     def log_max_token_count(self):
-        logger.info(f"Max token count: {self.max_token_count} for question: {self.max_token_count_question_id}")
+        # logger.info(f"Questions that used excessive tokens:\n{self.excess_tokens}")
+        formatted_dict = "\n".join([f"  {key}: {value}" for key, value in self.excess_tokens.items()])
+        logger.info(f"Questions that used excessive tokens:\n{formatted_dict}")
 
 
 # For arrival delay use the ArrDelay column.  ArrDelayMinutes has a floor at 0.0 so no negative values are allowed.

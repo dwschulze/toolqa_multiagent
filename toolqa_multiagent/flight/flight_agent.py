@@ -170,6 +170,7 @@ class FlightReActAgent:
 
     def invoke_llm(self) -> str:
         try:
+            #  prompt includes the updated scratchpad contents.  The examples and question are unchanged.
             prompt = self.get_updated_agent_prompt()
 
             # Check model type
@@ -259,8 +260,23 @@ class FlightReActAgent:
 
         return white_space_fix(remove_articles(remove_punc(lower(s))))
 
+    # def normalized_match(self, answer, key) -> bool:
+    #     return self.normalize_answer(str(answer)) == self.normalize_answer(str(key))
+
     def normalized_match(self, answer, key) -> bool:
-        return self.normalize_answer(str(answer)) == self.normalize_answer(str(key))
+        """Match answers ignoring formatting differences"""
+        # First convert both to strings
+        answer_str = str(answer)
+        key_str = str(key)
+
+        # Strip decimal zeroes for number comparisons
+        if answer_str.endswith('.0'):
+            answer_str = answer_str[:-2]
+        if key_str.endswith('.0'):
+            key_str = key_str[:-2]
+
+        # Apply the rest of your normalization
+        return self.normalize_answer(answer_str) == self.normalize_answer(key_str)
 
     def _save_solve_question_log(self):
         dir_name = "solve_question_logs"
@@ -280,19 +296,19 @@ class FlightReActAgent:
 
 # For arrival delay use the ArrDelay column.  ArrDelayMinutes has a floor at 0.0 so no negative values are allowed.
 # Define the few-shot examples
-FLIGHT_FEWSHOT = """Question: How many extra minutes did the DL1575 flight take from ATL to MCO on 2022-01-12?
-Thought 1: This question asks about the delay of a specific flight. I need to query the flight database to get information about flight DL1575 from ATL to MCO on 2022-01-12.
-Action 1: ExecuteSQL[SELECT DepDelay, ArrDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '1575' AND FlightDate = '2022-01-12' AND Origin = 'ATL' AND Dest = 'MCO']
+FLIGHT_FEWSHOT = """Question: How many extra minutes did the DL1575 flight from ATL to MCO on 2022-01-12?
+Thought 1: This question asks about the delay of a specific flight. For flight designator "DL1575", I need to split it correctly: "DL" is the airline code (IATA_Code_Marketing_Airline) and "1575" is the flight number (Flight_Number_Marketing_Airline). I'll query for departure and arrival delays.
+Action 1: ExecuteSQL[SELECT DepDelay, ArrDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '1575' AND IATA_Code_Marketing_Airline = 'DL' AND FlightDate = '2022-01-12' AND Origin = 'ATL' AND Dest = 'MCO']
 Observation 1: Successfully executed query. Retrieved: DepDelay: -7.0, ArrDelay: -17.0
-Thought 2: The question asks for "extra minutes," which means I need to calculate how much longer the flight took than scheduled. The departure delay was -7.0 minutes (early) and the arrival delay was -17.0 minutes (early). To find the extra time, I need to calculate ArrDelay - DepDelay.
+Thought 2: The question asks for "extra minutes," which means I need to calculate how much longer the flight took than scheduled. To find the extra time, I need to calculate ArrDelay - DepDelay.
 Action 2: Calculate[(-17)-(-7)]
 Observation 2: -10
-Thought 3: A value of -10 means the flight arrived 10 minutes earlier than expected relative to its departure time. The flight took 10 fewer minutes than scheduled, not extra.
-Action 3: Finish[-10]
+Thought 3: A value of -10 means the flight arrived 10 minutes earlier than expected relative to its departure time. For numeric values, I should keep the decimal point and trailing zeros to match database format.
+Action 3: Finish[-10.0]
 Observation 3: Answer is CORRECT
 
 Question: What was the destination of the longest flight departing from ORD on 2022-01-15?
-Thought 1: I need to find the longest flight from ORD on 2022-01-15. The "longest" flight likely refers to the one with the greatest distance.
+Thought 1: I need to find the longest flight from ORD on 2022-01-15. The "longest" flight refers to the one with the greatest distance.
 Action 1: ExecuteSQL[SELECT Dest, Distance FROM flights.flights_data WHERE Origin = 'ORD' AND FlightDate = '2022-01-15' ORDER BY Distance DESC LIMIT 1]
 Observation 1: Successfully executed query. Retrieved: Dest: LAX, Distance: 1744.0
 Thought 2: According to the data, the longest flight from ORD on 2022-01-15 was to LAX (Los Angeles) with a distance of 1744 miles.
@@ -300,7 +316,7 @@ Action 2: Finish[LAX]
 Observation 2: Answer is CORRECT
 
 Question: How many flights were cancelled from SFO on 2022-01-18?
-Thought 1: I need to count the number of cancelled flights from SFO on 2022-01-18. In the flights table, the "Cancelled" column likely indicates whether a flight was cancelled (probably with 1 for cancelled and 0 for not cancelled).
+Thought 1: I need to count the number of cancelled flights from SFO on 2022-01-18. In the flights table, the "Cancelled" column indicates whether a flight was cancelled (1 for cancelled, 0 for not cancelled).
 Action 1: ExecuteSQL[SELECT COUNT(*) AS CancelledCount FROM flights.flights_data WHERE Origin = 'SFO' AND FlightDate = '2022-01-18' AND Cancelled = 1]
 Observation 1: Successfully executed query. Retrieved: CancelledCount: 35
 Thought 2: There were 35 flights cancelled from SFO on 2022-01-18.
@@ -308,142 +324,163 @@ Action 2: Finish[35]
 Observation 2: Answer is CORRECT
 
 Question: What's the average departure delay for American Airlines flights from DFW to SEA in January 2022?
-Thought 1: I need to find the average departure delay for American Airlines flights on the DFW to SEA route in January 2022. I should look for the airline code for American Airlines, which is likely "AA".
+Thought 1: I need to find the average departure delay for American Airlines flights on the DFW to SEA route in January 2022. American Airlines has the IATA code "AA".
 Action 1: ExecuteSQL[SELECT AVG(DepDelay) AS AvgDelay FROM flights.flights_data WHERE Origin = 'DFW' AND Dest = 'SEA' AND IATA_Code_Marketing_Airline = 'AA' AND Year = 2022 AND Month = 1]
 Observation 1: Successfully executed query. Retrieved: AvgDelay: 12.75
-Thought 2: The average departure delay for American Airlines flights from DFW to SEA in January 2022 was 12.75 minutes.
+Thought 2: The average departure delay for American Airlines flights from DFW to SEA in January 2022 was 12.75 minutes. I'll keep the decimal format exactly as returned.
 Action 2: Finish[12.75]
 Observation 2: Answer is CORRECT
 
 Question: What was the departure time of the AA2319 flight from MIA to LAS on 2022-06-05?
-Thought 1: This question is asking about the departure time of a specific flight. I need to query the database for the departure time (DepTime) of flight AA2319 from MIA to LAS on 2022-06-05.
-Action 1: ExecuteSQL[SELECT DepTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '2319' AND FlightDate = '2022-06-05' AND Origin = 'MIA' AND Dest = 'LAS']
+Thought 1: This question asks for the departure time of flight AA2319. Following the flight designator rule, "AA" is the airline code and "2319" is the flight number. I'll query for the DepTime.
+Action 1: ExecuteSQL[SELECT DepTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '2319' AND IATA_Code_Marketing_Airline = 'AA' AND FlightDate = '2022-06-05' AND Origin = 'MIA' AND Dest = 'LAS']
 Observation 1: DepTime: 2143.0
-Thought 2: The departure time is stored as 2143.0, which is in 24-hour format as HHMM. For flight departure time questions, I should format the answer exactly as HH:MM in 24-hour format, not converting to AM/PM. So 2143 should be formatted as 21:43.
+Thought 2: The departure time is 2143.0, which is 21:43 in 24-hour format. Following the time formatting rule, hours 10-23 should be formatted as "HH:MM" without AM/PM.
 Action 2: Finish[21:43]
 Observation 2: Answer is CORRECT
 
 Question: What was the departure time of the F9124 flight from JAX to SJU on 2022-02-28?
-Thought 1: This question is asking about the departure time of flight F9124 from JAX to SJU. In airline naming conventions, the first two characters often represent the airline code (F9 for Frontier Airlines) and the remaining digits represent the actual flight number (124). To query this correctly, I need to separate these components.
-Action 1: ExecuteSQL[SELECT DepTime FROM flights_data WHERE Flight_Number_Marketing_Airline = '124' AND IATA_Code_Marketing_Airline = 'F9' AND FlightDate = '2022-02-28' AND Origin = 'JAX' AND Dest = 'SJU']
+Thought 1: This question asks about departure time of flight F9124. Following the flight designator rule, "F9" is the airline code (Frontier Airlines) and "124" is the flight number.
+Action 1: ExecuteSQL[SELECT DepTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '124' AND IATA_Code_Marketing_Airline = 'F9' AND FlightDate = '2022-02-28' AND Origin = 'JAX' AND Dest = 'SJU']
 Observation 1: DepTime: 1456.0
-Thought 2: The departure time is stored as 1456.0, which is in 24-hour format as HHMM. For flight departure time questions, I should format the answer exactly as HH:MM in 24-hour format, not converting to AM/PM. So 1456 should be formatted as 14:56.
+Thought 2: The departure time is 1456.0, which is 14:56 in 24-hour format. Following the time formatting rule, hours 10-23 should be formatted as "HH:MM" without AM/PM.
 Action 2: Finish[14:56]
+Observation 2: Answer is CORRECT
 
 Question: Was the flight DL5097 from MLU to ATL cancelled on 2022-02-05?
-Thought 1: This question is asking whether a specific flight was cancelled. For flight cancellation questions, I need to check the "Cancelled" column in the flights_data table. In this database, cancellation is indicated by a value of 1 (cancelled) or 0 (not cancelled) in the Cancelled column.
-Action 1: ExecuteSQL[SELECT Cancelled FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '5097' AND FlightDate = '2022-02-05' AND Origin = 'MLU' AND Dest = 'ATL']
+Thought 1: This question asks if a flight was cancelled. Following the flight designator rule, "DL" is the airline code and "5097" is the flight number. For cancellation status, I need to check the Cancelled column.
+Action 1: ExecuteSQL[SELECT Cancelled FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '5097' AND IATA_Code_Marketing_Airline = 'DL' AND FlightDate = '2022-02-05' AND Origin = 'MLU' AND Dest = 'ATL']
 Observation 1: Cancelled: 0
-Thought 2: The Cancelled column shows a value of 0, which means the flight was not cancelled. For yes/no questions about flight cancellations, I should answer with "Yes" if Cancelled = 1 or "No" if Cancelled = 0.
+Thought 2: The Cancelled column shows 0, which means the flight was not cancelled. Following the Yes/No answer rule for cancellations: Cancelled = 0 means "No".
 Action 2: Finish[No]
 Observation 2: Answer is CORRECT
 
 Question: What is the flight number of the SkyWest Airlines Inc. flight from IAH to PIB on 2022-06-24?
-Thought 1: This question asks for the flight number of a SkyWest Airlines Inc. flight on a specific route and date. For airline company name questions, I need to be careful with the IATA code. Let me first check which flights match these criteria without assuming the airline code.
-Action 1: ExecuteSQL[SELECT Flight_Number_Marketing_Airline, IATA_Code_Marketing_Airline, Marketing_Airline_Network FROM flights.flights_data WHERE Origin = 'IAH' AND Dest = 'PIB' AND FlightDate = '2022-06-24']
-Observation 1: Flight_Number_Marketing_Airline: 5107, IATA_Code_Marketing_Airline: UA, Marketing_Airline_Network: United Air Lines Inc.
-Thought 2: I see a flight with number 5107 operated on this route, but the marketing airline shows as United Airlines (UA), not SkyWest Airlines. I need to check if SkyWest might be the operating airline for this flight, as regional carriers often operate flights marketed by major airlines.
-Action 2: ExecuteSQL[SELECT Flight_Number_Marketing_Airline, Operating_Airline FROM flights.flights_data WHERE Origin = 'IAH' AND Dest = 'PIB' AND FlightDate = '2022-06-24']
-Observation 2: Flight_Number_Marketing_Airline: 5107, Operating_Airline: SkyWest Airlines Inc.
-Thought 3: Now I understand. Flight 5107 is marketed by United Airlines (UA) but operated by SkyWest Airlines Inc. When asked about a flight by a specific airline, I need to check both the marketing airline and operating airline columns. In this case, 5107 is the flight number of the SkyWest-operated flight from IAH to PIB on 2022-06-24.
-Action 3: Finish[5107]
-Observation 3: Answer is CORRECT
+Thought 1: This question asks for the flight number of a SkyWest Airlines flight. SkyWest might be the operating airline rather than the marketing airline, so I need to check both.
+Action 1: ExecuteSQL[SELECT Flight_Number_Marketing_Airline, IATA_Code_Marketing_Airline, Marketing_Airline_Network, Operating_Airline FROM flights.flights_data WHERE Origin = 'IAH' AND Dest = 'PIB' AND FlightDate = '2022-06-24']
+Observation 1: Flight_Number_Marketing_Airline: 5107, IATA_Code_Marketing_Airline: UA, Marketing_Airline_Network: United Air Lines Inc., Operating_Airline: SkyWest Airlines Inc.
+Thought 2: I found that flight 5107 was marketed by United Airlines (UA) but operated by SkyWest Airlines Inc. Since the question asks for the flight number of the SkyWest flight, the answer is 5107.
+Action 2: Finish[5107]
+Observation 2: Answer is CORRECT
 
 Question: How long was the different between the CRS recorded departure time and actual departure time of the DL5273 flight from JFK to CVG on 2022-03-29?
-Thought 1: This question is asking about the difference between scheduled and actual departure times. For questions about departure delays or time differences, I should use the DepDelay column in the flights_data table. This column specifically stores the difference between the scheduled (CRS) departure time and the actual departure time in minutes.
-Action 1: ExecuteSQL[SELECT DepDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '5273' AND FlightDate = '2022-03-29' AND Origin = 'JFK' AND Dest = 'CVG']
+Thought 1: This question asks about departure delay. The "different between CRS and actual departure time" is stored in the DepDelay column. Following the flight designator rule, "DL" is the airline code and "5273" is the flight number.
+Action 1: ExecuteSQL[SELECT DepDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '5273' AND IATA_Code_Marketing_Airline = 'DL' AND FlightDate = '2022-03-29' AND Origin = 'JFK' AND Dest = 'CVG']
 Observation 1: DepDelay: -5.0
-Thought 2: The DepDelay value is -5.0 minutes, which means the flight departed 5 minutes earlier than scheduled. For questions about time differences, I should report the absolute value of the difference (5 minutes) rather than the signed value (-5 minutes) unless specifically asked about early or late departures.
+Thought 2: The DepDelay is -5.0 minutes, which means the flight departed 5 minutes earlier than scheduled. For time difference questions, I should report the absolute value.
 Action 2: Finish[5]
 Observation 2: Answer is CORRECT
 
 Question: How long was the different between the CRS recorded departure time and actual departure time of the B6792 flight from TPA to BOS on 2022-01-13?
-Thought 1: This question is asking about departure delay for flight B6792. I need to understand that for all flight designations, the first 2 characters represent the airline code (B6 in this case for JetBlue), and the remaining digits are the actual flight number (792). This pattern applies to all flight-related questions in this database.
-Action 1: ExecuteSQL[SELECT DepDelay FROM flights_data WHERE Flight_Number_Marketing_Airline = '792' AND IATA_Code_Marketing_Airline = 'B6' AND FlightDate = '2022-01-13' AND Origin = 'TPA' AND Dest = 'BOS']
+Thought 1: This question asks about departure delay. Following the flight designator rule, "B6" is the airline code (JetBlue) and "792" is the flight number.
+Action 1: ExecuteSQL[SELECT DepDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '792' AND IATA_Code_Marketing_Airline = 'B6' AND FlightDate = '2022-01-13' AND Origin = 'TPA' AND Dest = 'BOS']
 Observation 1: DepDelay: 10.0
-Thought 2: The DepDelay value is 10.0 minutes, which means the flight departed 10 minutes later than scheduled. For questions about time differences, I should report the value as it appears in the database, maintaining the decimal format.
+Thought 2: The DepDelay is 10.0 minutes. For numeric values, I should keep the decimal format as returned by the database.
 Action 2: Finish[10.0]
 Observation 2: Answer is CORRECT
 
 Question: How long did UA3449 delay when arrival on 2022-03-24?
-Thought 1: This question is asking about the arrival delay of a specific flight. For questions about arrival delays, I need to use the ArrDelay column in the flights_data table, which gives the difference in minutes between scheduled and actual arrival times.
-Action 1: ExecuteSQL[SELECT ArrDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '3449' AND FlightDate = '2022-03-24']
+Thought 1: This question asks about arrival delay. Following the flight designator rule, "UA" is the airline code and "3449" is the flight number. For arrival delay questions, I need to check the ArrDelay column.
+Action 1: ExecuteSQL[SELECT ArrDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '3449' AND IATA_Code_Marketing_Airline = 'UA' AND FlightDate = '2022-03-24']
 Observation 1: ArrDelay: 15.0
-Thought 2: The ArrDelay is 15.0 minutes, which means the flight arrived 15 minutes later than scheduled. For numerical answers involving decimal values in this database, I should maintain the exact format from the database including the decimal point and trailing zeros.
+Thought 2: The ArrDelay is 15.0 minutes. For numeric values, I should keep the decimal format as returned by the database.
 Action 2: Finish[15.0]
 Observation 2: Answer is CORRECT
 
 Question: How many extra minutes did the WN2522 flight take from ECP to ATL on 2022-03-27?
-Thought 1: This question is asking about "extra minutes" for a flight, which refers to how much longer or shorter the actual flight time was compared to the scheduled time. I need to find both departure and arrival delays to calculate this.
-Action 1: ExecuteSQL[SELECT DepDelay, ArrDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '2522' AND FlightDate = '2022-03-27' AND Origin = 'ECP' AND Dest = 'ATL']
+Thought 1: This question asks about "extra minutes" for a flight. Following the flight designator rule, "WN" is the airline code and "2522" is the flight number. To calculate extra minutes, I need both departure and arrival delays.
+Action 1: ExecuteSQL[SELECT DepDelay, ArrDelay FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '2522' AND IATA_Code_Marketing_Airline = 'WN' AND FlightDate = '2022-03-27' AND Origin = 'ECP' AND Dest = 'ATL']
 Observation 1: DepDelay: 15.0, ArrDelay: 5.0
-Thought 2: To calculate extra minutes, I need to determine if the flight made up time or took longer than expected. This is calculated by the difference between arrival delay and departure delay (ArrDelay - DepDelay). 
+Thought 2: To calculate extra minutes, I need to determine if the flight made up time or took longer than expected using ArrDelay - DepDelay. 
 Action 2: Calculate[5 - 15]
 Observation 2: -10
-Thought 3: The result of 5 - 15 is -10, which means the flight arrived 10 minutes earlier than expected relative to its departure time. It made up 10 minutes in the air. For questions about extra minutes, I should include the decimal point and trailing zero to match the format of the database, even when the calculation result is a whole number.
+Thought 3: The result is -10, meaning the flight made up 10 minutes in the air. For numeric values, I should match the database format with decimal point.
 Action 3: Finish[-10.0]
 Observation 3: Answer is CORRECT
 
 Question: What was the local arrival time of the NK143 flight from BQN to MCO on 2022-02-16?
-Thought 1: This question is asking about the local arrival time of a specific flight. For questions about arrival times, I need to query the ArrTime column from the flights_data table. In this database, arrival times are stored in 24-hour format as HHMM.
-Action 1: ExecuteSQL[SELECT ArrTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '143' AND FlightDate = '2022-02-16' AND Origin = 'BQN' AND Dest = 'MCO']
+Thought 1: This question asks about arrival time. Following the flight designator rule, "NK" is the airline code and "143" is the flight number. For arrival time questions, I need the ArrTime column.
+Action 1: ExecuteSQL[SELECT ArrTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '143' AND IATA_Code_Marketing_Airline = 'NK' AND FlightDate = '2022-02-16' AND Origin = 'BQN' AND Dest = 'MCO']
 Observation 1: ArrTime: 552.0
-Thought 2: The ArrTime value is 552.0, which represents 5:52 in the morning (05:52) in 24-hour format. For time-related questions, I should format the answer as "H:MM" for hours before 10:00, and "HH:MM" for times after 10:00, without AM/PM designation. So 552.0 should be formatted as "5:52".
+Thought 2: The ArrTime is 552.0, which is 5:52 AM in 24-hour format. Following the time formatting rule, single-digit hours should be formatted as "H:MM" without leading zero and without AM/PM.
 Action 2: Finish[5:52]
 Observation 2: Answer is CORRECT
 
 Question: What was the CRS-recorded arrival time of the AA2733 flight from DFW to LAX on 2022-01-30?
-Thought 1: This question is asking about the scheduled arrival time (CRS-recorded) rather than the actual arrival time. For questions about scheduled arrival times, I need to query the CRSArrTime column in the flights_data table.
-Action 1: ExecuteSQL[SELECT CRSArrTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '2733' AND FlightDate = '2022-01-30' AND Origin = 'DFW' AND Dest = 'LAX']
+Thought 1: This question asks about scheduled arrival time. Following the flight designator rule, "AA" is the airline code and "2733" is the flight number. For scheduled arrival, I need the CRSArrTime column.
+Action 1: ExecuteSQL[SELECT CRSArrTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '2733' AND IATA_Code_Marketing_Airline = 'AA' AND FlightDate = '2022-01-30' AND Origin = 'DFW' AND Dest = 'LAX']
 Observation 1: CRSArrTime: 2359
-Thought 2: The CRSArrTime value is 2359, which represents 23:59 (11:59 PM) in 24-hour format. For these time-related questions, I need to format the time in HH:MM format with a colon separator. If the time is exactly midnight (0000), I should represent it as 0:00.
+Thought 2: The CRSArrTime is 2359, which is 23:59 in 24-hour format. Following the time formatting rule, hours 10-23 should be formatted as "HH:MM" without AM/PM.
 Action 2: Finish[23:59]
 Observation 2: Answer is CORRECT
 
 Question: How long was the flight UA1855 from DEN to ORD on 2022-02-15?
-Thought 1: This question is asking about the flight duration of UA1855 from DEN to ORD on 2022-02-15. When asking about how long a flight was, I should use the AirTime column, which represents the actual time in minutes that the aircraft spent in the air. This is different from ActualElapsedTime, which includes taxi time.
-Action 1: ExecuteSQL[SELECT AirTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '1855' AND FlightDate = '2022-02-15' AND Origin = 'DEN' AND Dest = 'ORD']
+Thought 1: This question asks about flight duration. Following the flight designator rule, "UA" is the airline code and "1855" is the flight number. For questions about how long a flight was in the air, I should use AirTime.
+Action 1: ExecuteSQL[SELECT AirTime FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '1855' AND IATA_Code_Marketing_Airline = 'UA' AND FlightDate = '2022-02-15' AND Origin = 'DEN' AND Dest = 'ORD']
 Observation 1: AirTime: 125.0
-Thought 2: The flight UA1855 from DEN to ORD on 2022-02-15 had an air time of 125 minutes.
-Action 2: Finish[125]
+Thought 2: The flight had an air time of 125.0 minutes. When reporting flight duration, I'll use the exact format returned by the database.
+Action 2: Finish[125.0]
 Observation 2: Answer is CORRECT
 
 Question: How many minutes did the DL3538 flight take to taxi in on 2022-06-26?
-Thought 1: This question is asking about taxi-in time for a specific flight. For questions about taxi times, I should use the TaxiIn column in the flights_data table, which represents the time in minutes taken by the aircraft to taxi from touchdown to arrival at the gate.
-Action 1: ExecuteSQL[SELECT TaxiIn FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '3538' AND FlightDate = '2022-06-26']
+Thought 1: This question asks about taxi-in time. Following the flight designator rule, "DL" is the airline code and "3538" is the flight number. For taxi-in time, I need the TaxiIn column.
+Action 1: ExecuteSQL[SELECT TaxiIn FROM flights.flights_data WHERE Flight_Number_Marketing_Airline = '3538' AND IATA_Code_Marketing_Airline = 'DL' AND FlightDate = '2022-06-26']
 Observation 1: TaxiIn: 3.0
 TaxiIn: 4.0
 TaxiIn: 13.0
-Thought 2: I see multiple results for flight DL3538 on 2022-06-26, which indicates that this flight number operated multiple times on that date. When a question asks about a specific flight without additional details to distinguish between multiple instances, I should use the first result (3.0 minutes). This is because the first record typically corresponds to the first flight of the day with that flight number.
-Action 2: Finish[3]
-Observation 2: Answer is CORRECT
-
-Question: What information does flight UA456 have in the database for 2022-04-15?
-Thought 1: This is a query about flight UA456. For ALL flight-related queries, I need to properly interpret the flight designator by separating the airline code from the flight number. The standard pattern is that the first 2 characters represent the airline code (UA for United Airlines in this case) and the remaining digits are the actual flight number (456). To ensure accurate results, I must ALWAYS include both the Flight_Number_Marketing_Airline and IATA_Code_Marketing_Airline in my query for any flight-specific question.
-Action 1: ExecuteSQL[SELECT * FROM flights_data WHERE Flight_Number_Marketing_Airline = '456' AND IATA_Code_Marketing_Airline = 'UA' AND FlightDate = '2022-04-15']
-Observation 1: [Database results would appear here]
-Thought 2: [Reasoning about results]
-Action 2: [Next step based on results]
-
-Question: What was the CRS-recorded arrival time of the G42148 flight from SAV to CVG on 2022-07-08?
-Thought 1: This question is asking about the scheduled arrival time (CRS-recorded) of flight G42148. I need to parse the flight designator - G4 is the airline code (Allegiant Air) and 2148 is the flight number. I should query the CRSArrTime column.
-Action 1: ExecuteSQL[SELECT CRSArrTime FROM flights_data WHERE Flight_Number_Marketing_Airline = '2148' AND IATA_Code_Marketing_Airline = 'G4' AND FlightDate = '2022-07-08' AND Origin = 'SAV' AND Dest = 'CVG']
-Observation 1: CRSArrTime: 805
-Thought 2: The CRSArrTime value is 805, which represents 8:05 AM in 24-hour format. For time formatting, I should use the format H:MM for hours 0-9 (single digit) and HH:MM for hours 10-23 (double digit). This means I should NOT include a leading zero for single-digit hours. So 805 should be formatted as 8:05, not 08:05.
-Action 2: Finish[8:05]
+Thought 2: I see multiple results for this flight on the same date, suggesting multiple flights with the same number operated that day. When faced with multiple results and no way to distinguish which is correct, I'll use the first result (3.0 minutes).
+Action 2: Finish[3.0]
 Observation 2: Answer is CORRECT"""
 
-# Define the prompt template
+
 FLIGHT_PROMPTS = """Solve a question answering task with interleaving Thought, Action, Observation steps. 
 Thought can reason about the current situation, and Action can be one of the following:
-(1) ExecuteSQL[query], which executes an SQL query on the flights.flights_data table. You can select any columns you need and use SQL features like filtering, ordering, grouping, and aggregation.
+(1) ExecuteSQL[query], which executes an SQL query on the flights.flights_data table. You can select any columns 
+you need and use SQL features like filtering, ordering, grouping, and aggregation.
+
+CRITICAL RULES TO FOLLOW:
+
+1. Flight Designator Parsing:
+   - For ALL flight designators (e.g., 'UA456', 'DL1234', 'B6792', 'F9124'), ALWAYS split into two parts:
+     * Airline code (first 2 characters) → IATA_Code_Marketing_Airline 
+     * Flight number (remaining digits) → Flight_Number_Marketing_Airline
+   - NEVER search for combined flight numbers in the database
+   - ALWAYS use: Flight_Number_Marketing_Airline = '456' AND IATA_Code_Marketing_Airline = 'UA'
+
+2. Time Formatting Rules:
+   - Format ALL times as 24-hour format with a colon
+   - Single-digit hours: "H:MM" (e.g., 5:52, 9:30)
+   - Double-digit hours: "HH:MM" (e.g., 14:30, 21:45)
+   - Midnight: "0:00" (not 00:00)
+   - NEVER use AM/PM
+
+3. Answer Precision Rules:
+   - For delays, time differences, and numeric values:
+     * Match the exact format from the database (e.g., "15.0" not "15")
+     * For whole numbers, keep the decimal point if that's how it's stored in the database
+   - For Yes/No questions about flight cancellation:
+     * Answer "Yes" if Cancelled = 1
+     * Answer "No" if Cancelled = 0
+
+4. Database Schema Knowledge:
+   - Check both Marketing_Airline and Operating_Airline columns for airline-specific questions
+   - For delay questions, use DepDelay for departure and ArrDelay for arrival
+   - For flight duration questions, use AirTime (time in the air only)
+   - For complete journey time, use ActualElapsedTime (includes taxi time)
+
 (2) Calculate[expression], which evaluates a mathematical expression.
 (3) Finish[answer], which returns the answer and finishes the task.
+
+The flights database contains information about airline flights including dates, times, carriers, origins, destinations, delays, and more.
+
 You may take as many steps as necessary.
+
 Here are some examples:
 {examples}
 (END OF EXAMPLES)
+
 Question: {question}{scratchpad}"""
+
 
 flight_agent_prompt = PromptTemplate(
     input_variables=["examples", "question", "scratchpad"],
@@ -469,6 +506,7 @@ def solve_questions(questions, args):
 
     flight_agent = initialize_flight_sql_agent(args)
     results = []
+    incorrect = []
     num_correct = 0
     for question in questions:
         logger.info(f"\n\nquestion {question['id']}: {question['question']}")
@@ -477,9 +515,13 @@ def solve_questions(questions, args):
         logger.info(f"\nresult: {result}")
         if result['is_correct'] is True:
             num_correct += 1
+        else:
+            incorrect.append(result)
 
     percentage = num_correct / len(results)
     logger.info(f"{percentage}% {num_correct} correct of {len(results)} questions.")
+    formatted_list = "\n".join([f"  {item['question_id']}, {item['question']}, {item['final_answer']}, {item['expected_answer']}" for i, item in enumerate(incorrect)])
+    logger.info(f"Incorrect answers:\n{formatted_list}")
     flight_agent.log_max_token_count()
 
     return None

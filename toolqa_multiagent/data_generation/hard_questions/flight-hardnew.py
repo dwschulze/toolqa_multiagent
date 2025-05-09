@@ -444,7 +444,7 @@ def select_random_flights(conn: PooledMySQLConnection | MySQLConnectionAbstract)
     return df
 
 
-def logger_setup(log_prefix="flight-hardnew", log_dir="logs", log_level=logging.INFO):
+def logger_setup(log_prefix="flight-hardnew", log_dir="log", log_level=logging.INFO):
     """
     Set up logging to both console and a timestamped file.
 

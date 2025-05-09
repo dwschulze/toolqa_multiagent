@@ -1,0 +1,125 @@
+INFO - Logging initialized: console and log/flight-hardnew.2025.05.09_16:29:03.log
+INFO - Getting 1000 random flights
+INFO - Random flight selection retrieved 1000 flight records in 191.14 seconds
+INFO - Running delayed_flights for question_id 0000
+INFO - flight-hardnew-0000: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'DEN' AND FlightDate = '2022-03-15' AND Cancelled = '0'
+INFO - flight-hardnew-0001: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'DFW' AND FlightDate = '2022-03-10' AND Cancelled = '0'
+INFO - flight-hardnew-0002: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'DEN' AND FlightDate = '2022-05-05' AND Cancelled = '0'
+INFO - flight-hardnew-0003: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'LGA' AND FlightDate = '2022-05-06' AND Cancelled = '0'
+INFO - flight-hardnew-0004: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'BOS' AND FlightDate = '2022-01-21' AND Cancelled = '0'
+INFO - flight-hardnew-0005: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'OAK' AND FlightDate = '2022-05-10' AND Cancelled = '0'
+INFO - flight-hardnew-0006: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'EWR' AND FlightDate = '2022-01-03' AND Cancelled = '0'
+INFO - flight-hardnew-0007: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'DFW' AND FlightDate = '2022-04-30' AND Cancelled = '0'
+INFO - flight-hardnew-0008: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'MIA' AND FlightDate = '2022-07-17' AND Cancelled = '0'
+INFO - flight-hardnew-0009: SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) AS DelayedPercentage FROM flights.flights_data WHERE Origin = 'CLT' AND FlightDate = '2022-02-03' AND Cancelled = '0'
+INFO - Completed delayed_flights in 4.20 seconds, next question_id: 0010
+INFO - Running average_departure_delay_times for question_id 0010
+INFO - flight-hardnew-0010: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'CLT' AND FlightDate = '2022-01-12' AND Cancelled = '0'
+INFO - flight-hardnew-0011: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'MIA' AND FlightDate = '2022-01-15' AND Cancelled = '0'
+INFO - flight-hardnew-0012: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'SLC' AND FlightDate = '2022-05-29' AND Cancelled = '0'
+INFO - flight-hardnew-0013: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'CLT' AND FlightDate = '2022-02-12' AND Cancelled = '0'
+INFO - flight-hardnew-0014: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'LAS' AND FlightDate = '2022-07-05' AND Cancelled = '0'
+INFO - flight-hardnew-0015: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'CVG' AND FlightDate = '2022-06-13' AND Cancelled = '0'
+INFO - flight-hardnew-0016: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'SAN' AND FlightDate = '2022-05-24' AND Cancelled = '0'
+INFO - flight-hardnew-0017: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'SFO' AND FlightDate = '2022-02-23' AND Cancelled = '0'
+INFO - flight-hardnew-0018: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'AVL' AND FlightDate = '2022-06-30' AND Cancelled = '0'
+INFO - flight-hardnew-0019: SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime FROM flights.flights_data WHERE Origin = 'LAS' AND FlightDate = '2022-01-14' AND Cancelled = '0'
+INFO - Completed average_departure_delay_times in 2.91 seconds, next question_id: 0020
+INFO - Running diverted_flights for question_id 0020
+INFO - flight-hardnew-0020: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-02-19' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0021: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-04-24' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0022: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-01-17' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0023: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-02-09' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0024: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-01-26' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0025: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-06-18' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0026: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-02-08' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0027: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-07-21' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0028: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-01-31' AND Cancelled = '0' AND Diverted = '1'
+INFO - flight-hardnew-0029: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-04-06' AND Cancelled = '0' AND Diverted = '1'
+INFO - Completed diverted_flights in 25.67 seconds, next question_id: 0030
+INFO - Running flights_greater_than_distance for question_id 0030
+INFO - flight-hardnew-0030: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-05-10' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0031: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-06-09' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0032: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-04-25' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0033: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-07-24' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0034: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-03-15' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0035: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-05-27' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0036: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-06-02' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0037: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-06-11' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0038: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-04-23' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - flight-hardnew-0039: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-01-17' AND Cancelled = '0' AND CAST(Distance AS DECIMAL) > 500.0
+INFO - Completed flights_greater_than_distance in 26.99 seconds, next question_id: 0040
+INFO - Running average_airtime for question_id 0040
+INFO - flight-hardnew-0040: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'MKE' AND Dest = 'ORD' AND Airline = 'SkyWest Airlines Inc.' AND Cancelled = '0'
+INFO - flight-hardnew-0041: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'SMF' AND Dest = 'SEA' AND Airline = 'Alaska Airlines Inc.' AND Cancelled = '0'
+INFO - flight-hardnew-0042: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'PSP' AND Dest = 'ORD' AND Airline = 'American Airlines Inc.' AND Cancelled = '0'
+INFO - flight-hardnew-0043: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'LGA' AND Dest = 'DCA' AND Airline = 'American Airlines Inc.' AND Cancelled = '0'
+INFO - flight-hardnew-0044: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'LGB' AND Dest = 'SMF' AND Airline = 'Southwest Airlines Co.' AND Cancelled = '0'
+INFO - flight-hardnew-0045: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'OMA' AND Dest = 'HOU' AND Airline = 'Southwest Airlines Co.' AND Cancelled = '0'
+INFO - flight-hardnew-0046: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'PHX' AND Dest = 'MSP' AND Airline = 'Delta Air Lines Inc.' AND Cancelled = '0'
+INFO - flight-hardnew-0047: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'EWR' AND Dest = 'DEN' AND Airline = 'United Air Lines Inc.' AND Cancelled = '0'
+INFO - flight-hardnew-0048: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'JFK' AND Dest = 'JAX' AND Airline = 'Republic Airlines' AND Cancelled = '0'
+INFO - flight-hardnew-0049: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE Origin = 'ORD' AND Dest = 'CLE' AND Airline = 'United Air Lines Inc.' AND Cancelled = '0'
+INFO - Completed average_airtime in 8.63 seconds, next question_id: 0050
+INFO - Running flights_to_by for question_id 0050
+INFO - flight-hardnew-0050: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'MCI' AND Dest = 'DFW' AND Airline = 'American Airlines Inc.' AND Cancelled = '0' 
+INFO - flight-hardnew-0051: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'LGA' AND Dest = 'BOS' AND Airline = 'Republic Airlines' AND Cancelled = '0' 
+INFO - flight-hardnew-0052: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'SFO' AND Dest = 'RNO' AND Airline = 'SkyWest Airlines Inc.' AND Cancelled = '0' 
+INFO - flight-hardnew-0053: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'CLT' AND Dest = 'AVP' AND Airline = 'American Airlines Inc.' AND Cancelled = '0' 
+INFO - flight-hardnew-0054: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'MYR' AND Dest = 'CLT' AND Airline = 'Comair Inc.' AND Cancelled = '0' 
+INFO - flight-hardnew-0055: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'CLE' AND Dest = 'TPA' AND Airline = 'Frontier Airlines Inc.' AND Cancelled = '0' 
+INFO - flight-hardnew-0056: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'LGA' AND Dest = 'MDW' AND Airline = 'Southwest Airlines Co.' AND Cancelled = '0' 
+INFO - flight-hardnew-0057: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'MDW' AND Dest = 'MCO' AND Airline = 'Southwest Airlines Co.' AND Cancelled = '0' 
+INFO - flight-hardnew-0058: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'DEN' AND Dest = 'BWI' AND Airline = 'United Air Lines Inc.' AND Cancelled = '0' 
+INFO - flight-hardnew-0059: SELECT COUNT(*) FROM flights.flights_data WHERE Origin = 'FLL' AND Dest = 'JFK' AND Airline = 'American Airlines Inc.' AND Cancelled = '0' 
+INFO - Completed flights_to_by in 6.25 seconds, next question_id: 0060
+INFO - Running average_flight_times for question_id 0060
+INFO - flight-hardnew-0060: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'WN' AND Flight_Number_Marketing_Airline = '950' AND Cancelled = '0'
+INFO - flight-hardnew-0061: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'AA' AND Flight_Number_Marketing_Airline = '3172' AND Cancelled = '0'
+INFO - flight-hardnew-0062: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'WN' AND Flight_Number_Marketing_Airline = '389' AND Cancelled = '0'
+INFO - flight-hardnew-0063: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'AA' AND Flight_Number_Marketing_Airline = '6204' AND Cancelled = '0'
+INFO - flight-hardnew-0064: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'AA' AND Flight_Number_Marketing_Airline = '5750' AND Cancelled = '0'
+INFO - flight-hardnew-0065: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'WN' AND Flight_Number_Marketing_Airline = '2196' AND Cancelled = '0'
+INFO - flight-hardnew-0066: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'WN' AND Flight_Number_Marketing_Airline = '3561' AND Cancelled = '0'
+INFO - flight-hardnew-0067: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'NK' AND Flight_Number_Marketing_Airline = '310' AND Cancelled = '0'
+INFO - flight-hardnew-0068: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'AA' AND Flight_Number_Marketing_Airline = '819' AND Cancelled = '0'
+INFO - flight-hardnew-0069: SELECT AVG(CAST(AirTime AS DECIMAL)) AS AverageAirTime FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'DL' AND Flight_Number_Marketing_Airline = '5527' AND Cancelled = '0'
+INFO - Completed average_flight_times in 2.87 seconds, next question_id: 0070
+INFO - Running fastest_flight_from_to for question_id 0070
+INFO - flight-hardnew-0070: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'PHX' AND Dest = 'LAS' AND DayOfWeek = '3' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0071: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'DEN' AND Dest = 'LGA' AND DayOfWeek = '3' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0072: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'IAH' AND Dest = 'SLC' AND DayOfWeek = '1' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0073: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'DTW' AND Dest = 'SLC' AND DayOfWeek = '7' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0074: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'STT' AND Dest = 'PHL' AND DayOfWeek = '4' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0075: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'LAX' AND Dest = 'DFW' AND DayOfWeek = '7' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0076: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'RDU' AND Dest = 'LAS' AND DayOfWeek = '3' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0077: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'BZN' AND Dest = 'LAS' AND DayOfWeek = '1' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0078: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'LAS' AND Dest = 'SLC' AND DayOfWeek = '4' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - flight-hardnew-0079: SELECT CONCAT(IATA_Code_Marketing_Airline, Flight_Number_Marketing_Airline) AS FlightDesignator FROM flights.flights_data WHERE Origin = 'HOU' AND Dest = 'OKC' AND DayOfWeek = '3' AND Cancelled = '0' AND AirTime IS NOT NULL ORDER BY CAST(AirTime AS DECIMAL) ASC LIMIT 1;
+INFO - Completed fastest_flight_from_to in 5.16 seconds, next question_id: 0080
+INFO - Running average_speed_for_flight for question_id 0080
+INFO - flight-hardnew-0080: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'DL' AND Flight_Number_Marketing_Airline = '1364' AND Origin = 'TPA' AND Dest = 'ATL' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0081: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'WN' AND Flight_Number_Marketing_Airline = '3242' AND Origin = 'BNA' AND Dest = 'ECP' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0082: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'AS' AND Flight_Number_Marketing_Airline = '896' AND Origin = 'HNL' AND Dest = 'SEA' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0083: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'DL' AND Flight_Number_Marketing_Airline = '1475' AND Origin = 'RSW' AND Dest = 'ATL' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0084: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'UA' AND Flight_Number_Marketing_Airline = '1770' AND Origin = 'IAH' AND Dest = 'TUL' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0085: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'DL' AND Flight_Number_Marketing_Airline = '3549' AND Origin = 'BZN' AND Dest = 'SLC' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0086: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'UA' AND Flight_Number_Marketing_Airline = '2470' AND Origin = 'RNO' AND Dest = 'DEN' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0087: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'WN' AND Flight_Number_Marketing_Airline = '439' AND Origin = 'MDW' AND Dest = 'PHX' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0088: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'UA' AND Flight_Number_Marketing_Airline = '5333' AND Origin = 'EGE' AND Dest = 'DEN' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - flight-hardnew-0089: SELECT ROUND(AVG(CAST(Distance AS DECIMAL) / CAST(AirTime AS DECIMAL)), 3) AS AverageSpeed FROM flights.flights_data WHERE IATA_Code_Marketing_Airline = 'AA' AND Flight_Number_Marketing_Airline = '5567' AND Origin = 'AGS' AND Dest = 'CLT' AND Cancelled = '0' AND AirTime IS NOT NULL AND Distance IS NOT NULL AND CAST(AirTime AS DECIMAL) > 0 
+INFO - Completed average_speed_for_flight in 2.23 seconds, next question_id: 0090
+INFO - Running number_of_flights for question_id 0090
+INFO - flight-hardnew-0090: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-03-19' AND Cancelled = '0' AND Airline = 'American Airlines Inc.'
+INFO - flight-hardnew-0091: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-06-11' AND Cancelled = '0' AND Airline = 'United Air Lines Inc.'
+INFO - flight-hardnew-0092: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-03-16' AND Cancelled = '0' AND Airline = 'Republic Airlines'
+INFO - flight-hardnew-0093: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-03-14' AND Cancelled = '0' AND Airline = 'Republic Airlines'
+INFO - flight-hardnew-0094: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-03-13' AND Cancelled = '0' AND Airline = 'Southwest Airlines Co.'
+INFO - flight-hardnew-0095: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-03-07' AND Cancelled = '0' AND Airline = 'SkyWest Airlines Inc.'
+INFO - flight-hardnew-0096: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-03-28' AND Cancelled = '0' AND Airline = 'United Air Lines Inc.'
+INFO - flight-hardnew-0097: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-01-10' AND Cancelled = '0' AND Airline = 'Southwest Airlines Co.'
+INFO - flight-hardnew-0098: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-01-15' AND Cancelled = '0' AND Airline = 'American Airlines Inc.'
+INFO - flight-hardnew-0099: SELECT COUNT(*) FROM flights.flights_data WHERE FlightDate = '2022-01-11' AND Cancelled = '0' AND Airline = 'United Air Lines Inc.'
+INFO - Completed number_of_flights in 19.70 seconds, next question_id: 0100
+INFO - Database connection closed
+INFO - Completed in 296.29 seconds

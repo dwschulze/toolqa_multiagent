@@ -150,7 +150,7 @@ class FlightReActAgent:
                     logger.error(msg)
                     observation = msg
             else:
-                msg = f'Invalid Action {action_type}'
+                msg = f'Invalid Action {action_type} for {action}.  Returned argument {argument}'
                 observation = msg
                 logger.error(msg)
 

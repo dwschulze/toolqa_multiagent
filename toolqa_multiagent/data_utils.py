@@ -4,11 +4,16 @@ import os
 import pandas as pd
 import json
 
+from mysql.connector import MySQLConnection
+from mysql.connector.abstracts import MySQLConnectionAbstract
+from mysql.connector.pooling import PooledMySQLConnection
+
 from toolqa_agent_utils import get_data_path
 import mysql.connector as msql
 
 logger = logging.getLogger(__name__)
 _GLOBAL_DB_CACHE = {}
+
 
 class DataToolsForCsv():
     def __init__(self):
@@ -23,7 +28,8 @@ class DataToolsForCsv():
             self.data = _GLOBAL_DB_CACHE[target_db]
             self.current_db = target_db
             column_names = ', '.join(self.data.columns.tolist())
-            msg = "Loaded the {} database from CACHE including the following columns: {}.".format(target_db, column_names)
+            msg = "Loaded the {} database from CACHE including the following columns: {}.".format(target_db,
+                                                                                                  column_names)
             logger.info(msg)
             return "Loaded the {} database from CACHE".format(target_db)
 
@@ -33,7 +39,7 @@ class DataToolsForCsv():
         elif target_db == 'coffee':
             file_path = "{}/external_corpus/coffee/coffee_price.csv".format(self.path)
             self.data = pd.read_csv(file_path)
-        elif target_db =='airbnb':
+        elif target_db == 'airbnb':
             file_path = "{}/external_corpus/airbnb/Airbnb_Open_Data.csv".format(self.path)
             self.data = pd.read_csv(file_path)
         elif target_db == 'yelp':
@@ -54,7 +60,7 @@ class DataToolsForCsv():
     def data_filter(self, argument):
         backup_data = self.data
         commands = argument.split(', ')
-        
+
         for i in range(len(commands)):
             try:
                 # commands[i] = commands[i].replace(' ', '')
@@ -109,7 +115,6 @@ class DataToolsForCsv():
 
 
 def flights_table_query(col_names: [], where_params: dict):
-
     columns_str = ", ".join(col_names)
     sql_query = f"SELECT {columns_str} FROM flights.flights_data"
 
@@ -166,6 +171,106 @@ def execute_sql(sql_cmd: str) -> str:
             conn.close()
 
     return rows_string
+
+
+def get_conn(database_name: str = None) -> PooledMySQLConnection | MySQLConnectionAbstract:
+    """
+    Get a database connection to a specific database, raising appropriate exceptions if connection fails.
+
+    Args:
+        database_name: Name of the database to connect to (optional)
+
+    Returns:
+        MySQLConnection: A connected MySQL database connection
+
+    Raises:
+        ValueError: If environment variables are missing
+        ConnectionError: If database connection fails
+    """
+    # Validate environment variables
+    db_host = os.getenv("DB_HOST")
+    db_user = os.getenv("DB_USER")
+    db_pwd = os.getenv("DB_PWD")
+
+    if not db_host:
+        msg = "Missing DB_HOST environment variable"
+        logger.error(msg)
+        raise ValueError(msg)
+    if not db_user:
+        msg = "Missing DB_USER environment variable"
+        logger.error(msg)
+        raise ValueError(msg)
+    if not db_pwd:
+        msg = "Missing DB_PWD environment variable"
+        logger.error(msg)
+        raise ValueError(msg)
+
+    # Build connection parameters
+    conn_params = {
+        "host": db_host,
+        "user": db_user,
+        "password": db_pwd
+    }
+
+    # Add database parameter if specified
+    if database_name:
+        conn_params["database"] = database_name
+
+    try:
+        conn = msql.connect(**conn_params)
+
+        # Test connection
+        if not conn.is_connected():
+            msg = "Connection created but is not connected"
+            logger.error(msg)
+            raise ConnectionError(msg)
+
+        logger.debug(f"Database connection established successfully{' to ' + database_name if database_name else ''}")
+        return conn
+
+    except msql.Error as e:
+        msg = f"Failed to connect to database: {str(e)}"
+        logger.error(msg)
+        raise ConnectionError(msg) from e
+
+    except Exception as e:
+        msg = f"Unexpected error connecting to database: {str(e)}"
+        logger.error(msg)
+        raise ConnectionError(msg) from e
+
+
+def execute_sql_with_conn(sql_cmd: str, conn: PooledMySQLConnection | MySQLConnectionAbstract) -> str:
+    """
+    Executes sql command using the conn and returns the result
+    """
+    cursor = None
+    try:
+        if not conn.is_connected():
+            raise ConnectionError("Database connection is not active")
+
+        cursor = conn.cursor()
+        cursor.execute(sql_cmd)
+
+        column_names = [i[0] for i in cursor.description]
+        rows = cursor.fetchall()
+
+        rows_string = []
+        for row in rows:
+            current_row = [column_names[i] + ": " + str(row[i]) for i in range(len(row))]
+            current_row = ', '.join(current_row)
+            rows_string.append(current_row)
+        rows_string = '\n'.join(rows_string)
+
+    except Exception as e:
+        rows_string = f"Exception: {str(e)}"
+
+    finally:
+        # Clean up resources regardless of success or failure
+        if cursor is not None:
+            cursor.close()
+
+    return rows_string
+
 
 def test_flights_csv():
     # Setup basic logging configuration for testing
@@ -226,9 +331,6 @@ def test_flights_mysql():
         logger.info(f"result_set: {result_set}")
 
 
-
 if __name__ == "__main__":
-
     # test_flights_csv()
     test_flights_mysql()
-

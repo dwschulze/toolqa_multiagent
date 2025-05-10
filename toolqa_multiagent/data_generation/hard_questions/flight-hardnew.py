@@ -112,7 +112,7 @@ def average_departure_delay_times(random_flights_df: pd.DataFrame, num_questions
         origin = sampled_dict['Origin']
 
         query = (
-            f"SELECT AVG(CAST(DepDelayMinutes AS DECIMAL)) AS AverageDelayTime "
+            f"SELECT AVG(CAST(ArrDelay AS DECIMAL)) AS AverageDelayTime "
             f"FROM flights.flights_data "
             f"WHERE Origin = '{origin}' "
             f"AND FlightDate = '{flight_date}' "
@@ -122,7 +122,7 @@ def average_departure_delay_times(random_flights_df: pd.DataFrame, num_questions
 
         result = data_utils.execute_sql_with_conn(query, conn)
         answer = extract_result_value(result, is_integer=False, decimal_places=1)
-        question = f"What is the average delay time of all the flights that departed from {origin} on {flight_date}?"
+        question = f"What is the average delay time of all the flights with origin {origin} on {flight_date}?"
         questions.append({
             "qid": f"flight-hardnew-{start_question_id:04d}",
             "question": question,

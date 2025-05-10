@@ -84,7 +84,7 @@ class FlightReActAgent:
         while not self.is_halted() and not self.is_finished():
             self.step()
 
-        self._save_solve_question_log()
+        # self._save_solve_question_log()
 
         result_dict = {
             "question_id": self.question_id,
@@ -205,7 +205,7 @@ class FlightReActAgent:
 
     def get_updated_agent_prompt(self) -> str:
         return self.agent_prompt.format(
-            examples=self.react_examples,
+            examples=self.react_examples,  # FLIGHT_FEWSHOT
             question=self.question,
             scratchpad=self.scratchpad)
 

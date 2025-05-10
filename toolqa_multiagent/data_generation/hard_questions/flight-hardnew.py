@@ -12,7 +12,7 @@ from mysql.connector.pooling import PooledMySQLConnection
 import data_utils
 
 # All fields in the database are varchar.  All numeric operations
-# in SQL have to CAST the values to DECIMAL
+# in SQL have to CAST the columns to DECIMAL
 
 class Question(TypedDict):
     qid: str
@@ -80,13 +80,8 @@ def delayed_flights(random_flights_df: pd.DataFrame, num_questions: int, start_q
         flight_date = sampled_dict['FlightDate']
         origin = sampled_dict['Origin']
 
-        # query = (
-        #     f"SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(_), 1) "
-        #     f"AS DelayedPercentage FROM flights.flights_data WHERE Origin = '{origin}' AND FlightDate = '{flight_date}' AND Cancelled = '0'"
-        # )
-
         query = (
-            f"SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) >= 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) "
+            f"SELECT ROUND((SUM(CASE WHEN CAST(ArrDelay AS DECIMAL) > 0 THEN 1 ELSE 0 END) * 100.0) / COUNT(*), 1) "
             f"AS DelayedPercentage FROM flights.flights_data WHERE Origin = '{origin}' AND FlightDate = '{flight_date}' AND Cancelled = '0'"
         )
         logging.info(f"flight-hardnew-{start_question_id:04d}: {query}")
@@ -521,7 +516,7 @@ def main():
         start_question_id = 0
 
         # Create the output file initially with 'w' mode to clear it
-        with jsonlines.open('../../../data/questions/hard/flight-hardnew.jsonl', mode='w') as writer:
+        with jsonlines.open('../../../data/questions/hardnew/flight-hardnew.jsonl', mode='w') as writer:
             # Write an empty list to initialize the file, then close it
             pass
 
@@ -531,7 +526,7 @@ def main():
             questions = func(random_flights_df, num_questions, start_question_id, conn)
 
             # Now open in 'a' mode for append operations during the loop
-            with jsonlines.open('../../../data/questions/hard/flight-hardnew.jsonl', mode='a') as writer:
+            with jsonlines.open('../../../data/questions/hardnew/flight-hardnew.jsonl', mode='a') as writer:
                 for row in questions:
                     writer.write(row)
 

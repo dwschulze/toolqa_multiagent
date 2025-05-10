@@ -146,7 +146,7 @@ class FlightDataFrameReActAgent:
         while not self.is_halted() and not self.is_finished():
             self.step()
 
-        self._save_solve_question_log()
+        # self._save_solve_question_log()
 
         result_dict = {
             "question_id": self.question_id,

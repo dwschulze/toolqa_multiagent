@@ -1,0 +1,100 @@
+{"qid": "flight-hardnew-0000", "question": "What percentage of the flights from MSP were delayed on 2022-02-09?", "answer": "19.6"}
+{"qid": "flight-hardnew-0001", "question": "What percentage of the flights from ATL were delayed on 2022-07-28?", "answer": "37.0"}
+{"qid": "flight-hardnew-0002", "question": "What percentage of the flights from EWR were delayed on 2022-05-11?", "answer": "23.5"}
+{"qid": "flight-hardnew-0003", "question": "What percentage of the flights from MCO were delayed on 2022-03-06?", "answer": "38.7"}
+{"qid": "flight-hardnew-0004", "question": "What percentage of the flights from ATL were delayed on 2022-03-15?", "answer": "27.3"}
+{"qid": "flight-hardnew-0005", "question": "What percentage of the flights from PGD were delayed on 2022-05-16?", "answer": "45.0"}
+{"qid": "flight-hardnew-0006", "question": "What percentage of the flights from PHL were delayed on 2022-07-16?", "answer": "53.2"}
+{"qid": "flight-hardnew-0007", "question": "What percentage of the flights from SFO were delayed on 2022-03-20?", "answer": "33.5"}
+{"qid": "flight-hardnew-0008", "question": "What percentage of the flights from ATL were delayed on 2022-03-29?", "answer": "18.3"}
+{"qid": "flight-hardnew-0009", "question": "What percentage of the flights from PHL were delayed on 2022-06-24?", "answer": "32.3"}
+{"qid": "flight-hardnew-0010", "question": "What is the average delay time of all the flights that departed from ORD on 2022-07-01?", "answer": "17.9"}
+{"qid": "flight-hardnew-0011", "question": "What is the average delay time of all the flights that departed from MCO on 2022-01-28?", "answer": "16.0"}
+{"qid": "flight-hardnew-0012", "question": "What is the average delay time of all the flights that departed from ORD on 2022-04-26?", "answer": "6.8"}
+{"qid": "flight-hardnew-0013", "question": "What is the average delay time of all the flights that departed from STL on 2022-04-27?", "answer": "6.6"}
+{"qid": "flight-hardnew-0014", "question": "What is the average delay time of all the flights that departed from ATL on 2022-03-15?", "answer": "10.6"}
+{"qid": "flight-hardnew-0015", "question": "What is the average delay time of all the flights that departed from JAN on 2022-05-19?", "answer": "10.0"}
+{"qid": "flight-hardnew-0016", "question": "What is the average delay time of all the flights that departed from ONT on 2022-05-24?", "answer": "19.4"}
+{"qid": "flight-hardnew-0017", "question": "What is the average delay time of all the flights that departed from LAX on 2022-06-19?", "answer": "17.5"}
+{"qid": "flight-hardnew-0018", "question": "What is the average delay time of all the flights that departed from ATL on 2022-02-18?", "answer": "15.4"}
+{"qid": "flight-hardnew-0019", "question": "What is the average delay time of all the flights that departed from MDW on 2022-02-14?", "answer": "9.3"}
+{"qid": "flight-hardnew-0020", "question": "How many flights were diverted on 2022-05-03?", "answer": "31"}
+{"qid": "flight-hardnew-0021", "question": "How many flights were diverted on 2022-04-21?", "answer": "32"}
+{"qid": "flight-hardnew-0022", "question": "How many flights were diverted on 2022-03-06?", "answer": "78"}
+{"qid": "flight-hardnew-0023", "question": "How many flights were diverted on 2022-07-13?", "answer": "39"}
+{"qid": "flight-hardnew-0024", "question": "How many flights were diverted on 2022-07-19?", "answer": "32"}
+{"qid": "flight-hardnew-0025", "question": "How many flights were diverted on 2022-07-16?", "answer": "106"}
+{"qid": "flight-hardnew-0026", "question": "How many flights were diverted on 2022-01-26?", "answer": "14"}
+{"qid": "flight-hardnew-0027", "question": "How many flights were diverted on 2022-04-18?", "answer": "26"}
+{"qid": "flight-hardnew-0028", "question": "How many flights were diverted on 2022-05-18?", "answer": "20"}
+{"qid": "flight-hardnew-0029", "question": "How many flights were diverted on 2022-04-26?", "answer": "30"}
+{"qid": "flight-hardnew-0030", "question": "How many flights with a distance greater than 500.0 miles on 2022-05-31?", "answer": "11641"}
+{"qid": "flight-hardnew-0031", "question": "How many flights with a distance greater than 500.0 miles on 2022-06-27?", "answer": "12105"}
+{"qid": "flight-hardnew-0032", "question": "How many flights with a distance greater than 500.0 miles on 2022-03-15?", "answer": "11370"}
+{"qid": "flight-hardnew-0033", "question": "How many flights with a distance greater than 500.0 miles on 2022-01-14?", "answer": "11828"}
+{"qid": "flight-hardnew-0034", "question": "How many flights with a distance greater than 500.0 miles on 2022-06-18?", "answer": "11407"}
+{"qid": "flight-hardnew-0035", "question": "How many flights with a distance greater than 500.0 miles on 2022-04-29?", "answer": "12450"}
+{"qid": "flight-hardnew-0036", "question": "How many flights with a distance greater than 500.0 miles on 2022-01-23?", "answer": "11644"}
+{"qid": "flight-hardnew-0037", "question": "How many flights with a distance greater than 500.0 miles on 2022-03-15?", "answer": "11370"}
+{"qid": "flight-hardnew-0038", "question": "How many flights with a distance greater than 500.0 miles on 2022-03-20?", "answer": "12464"}
+{"qid": "flight-hardnew-0039", "question": "How many flights with a distance greater than 500.0 miles on 2022-05-25?", "answer": "11679"}
+{"qid": "flight-hardnew-0040", "question": "What is the average airtime of the flights from SFO to PHX hosted by Southwest Airlines Co.?", "answer": "89.7"}
+{"qid": "flight-hardnew-0041", "question": "What is the average airtime of the flights from SJC to GEG hosted by Southwest Airlines Co.?", "answer": "100.8"}
+{"qid": "flight-hardnew-0042", "question": "What is the average airtime of the flights from MCI to LAX hosted by Southwest Airlines Co.?", "answer": "184.3"}
+{"qid": "flight-hardnew-0043", "question": "What is the average airtime of the flights from RNO to PHX hosted by American Airlines Inc.?", "answer": "82.7"}
+{"qid": "flight-hardnew-0044", "question": "What is the average airtime of the flights from IAH to IND hosted by United Air Lines Inc.?", "answer": "108.6"}
+{"qid": "flight-hardnew-0045", "question": "What is the average airtime of the flights from DAL to PHX hosted by Southwest Airlines Co.?", "answer": "128.9"}
+{"qid": "flight-hardnew-0046", "question": "What is the average airtime of the flights from ORD to PWM hosted by Republic Airlines?", "answer": "107.9"}
+{"qid": "flight-hardnew-0047", "question": "What is the average airtime of the flights from MCO to BNA hosted by Southwest Airlines Co.?", "answer": "92.1"}
+{"qid": "flight-hardnew-0048", "question": "What is the average airtime of the flights from EYW to PHL hosted by American Airlines Inc.?", "answer": "154.6"}
+{"qid": "flight-hardnew-0049", "question": "What is the average airtime of the flights from OAK to SLC hosted by SkyWest Airlines Inc.?", "answer": "84.3"}
+{"qid": "flight-hardnew-0050", "question": "How many flights from JFK to MCO hosted by JetBlue Airways?", "answer": "1810"}
+{"qid": "flight-hardnew-0051", "question": "How many flights from IND to BOS hosted by Republic Airlines?", "answer": "970"}
+{"qid": "flight-hardnew-0052", "question": "How many flights from TPA to DEN hosted by United Air Lines Inc.?", "answer": "738"}
+{"qid": "flight-hardnew-0053", "question": "How many flights from DFW to LFT hosted by SkyWest Airlines Inc.?", "answer": "372"}
+{"qid": "flight-hardnew-0054", "question": "How many flights from DEN to SNA hosted by United Air Lines Inc.?", "answer": "907"}
+{"qid": "flight-hardnew-0055", "question": "How many flights from BHM to DCA hosted by Comair Inc.?", "answer": "557"}
+{"qid": "flight-hardnew-0056", "question": "How many flights from MCO to LAX hosted by American Airlines Inc.?", "answer": "394"}
+{"qid": "flight-hardnew-0057", "question": "How many flights from KOA to HNL hosted by Hawaiian Airlines Inc.?", "answer": "3059"}
+{"qid": "flight-hardnew-0058", "question": "How many flights from SFO to ONT hosted by SkyWest Airlines Inc.?", "answer": "657"}
+{"qid": "flight-hardnew-0059", "question": "How many flights from PIT to STL hosted by Southwest Airlines Co.?", "answer": "211"}
+{"qid": "flight-hardnew-0060", "question": "What is the average flight time of DL1724?", "answer": "98.5"}
+{"qid": "flight-hardnew-0061", "question": "What is the average flight time of NK676?", "answer": "34.3"}
+{"qid": "flight-hardnew-0062", "question": "What is the average flight time of AA3191?", "answer": "41.7"}
+{"qid": "flight-hardnew-0063", "question": "What is the average flight time of AA410?", "answer": "94.5"}
+{"qid": "flight-hardnew-0064", "question": "What is the average flight time of DL1410?", "answer": "94.0"}
+{"qid": "flight-hardnew-0065", "question": "What is the average flight time of UA6073?", "answer": "70.8"}
+{"qid": "flight-hardnew-0066", "question": "What is the average flight time of G43282?", "answer": "136.0"}
+{"qid": "flight-hardnew-0067", "question": "What is the average flight time of AA4051?", "answer": "38.2"}
+{"qid": "flight-hardnew-0068", "question": "What is the average flight time of AS356?", "answer": "193.2"}
+{"qid": "flight-hardnew-0069", "question": "What is the average flight time of UA5183?", "answer": "45.3"}
+{"qid": "flight-hardnew-0070", "question": "What is the fastest flight from OKC to ATL on day of week 3?", "answer": "DL2395"}
+{"qid": "flight-hardnew-0071", "question": "What is the fastest flight from MSP to SLC on day of week 1?", "answer": "DL765"}
+{"qid": "flight-hardnew-0072", "question": "What is the fastest flight from DEN to XNA on day of week 6?", "answer": "F9718"}
+{"qid": "flight-hardnew-0073", "question": "What is the fastest flight from LAX to SEA on day of week 7?", "answer": "DL1393"}
+{"qid": "flight-hardnew-0074", "question": "What is the fastest flight from JFK to CVG on day of week 2?", "answer": "DL5273"}
+{"qid": "flight-hardnew-0075", "question": "What is the fastest flight from JAN to DFW on day of week 4?", "answer": "AA3190"}
+{"qid": "flight-hardnew-0076", "question": "What is the fastest flight from LGA to DCA on day of week 1?", "answer": "DL5735"}
+{"qid": "flight-hardnew-0077", "question": "What is the fastest flight from MCO to LAX on day of week 2?", "answer": "UA2387"}
+{"qid": "flight-hardnew-0078", "question": "What is the fastest flight from DAL to ATL on day of week 7?", "answer": "WN1936"}
+{"qid": "flight-hardnew-0079", "question": "What is the fastest flight from CLT to BWI on day of week 6?", "answer": "AA1318"}
+{"qid": "flight-hardnew-0080", "question": "What is the average speed of UA4363 from ROC to IAD in miles per minute?", "answer": "5.6"}
+{"qid": "flight-hardnew-0081", "question": "What is the average speed of AA3269 from ORD to BNA in miles per minute?", "answer": "6.8"}
+{"qid": "flight-hardnew-0082", "question": "What is the average speed of DL2066 from ATL to LAX in miles per minute?", "answer": "8.4"}
+{"qid": "flight-hardnew-0083", "question": "What is the average speed of AS2447 from SEA to BOI in miles per minute?", "answer": "5.9"}
+{"qid": "flight-hardnew-0084", "question": "What is the average speed of UA731 from PHL to SFO in miles per minute?", "answer": "7.3"}
+{"qid": "flight-hardnew-0085", "question": "What is the average speed of NK708 from CLE to MCO in miles per minute?", "answer": "7.4"}
+{"qid": "flight-hardnew-0086", "question": "What is the average speed of B6461 from LGA to PBI in miles per minute?", "answer": "7.2"}
+{"qid": "flight-hardnew-0087", "question": "What is the average speed of AA4730 from TPA to BNA in miles per minute?", "answer": "6.6"}
+{"qid": "flight-hardnew-0088", "question": "What is the average speed of AA869 from PHX to DFW in miles per minute?", "answer": "8.1"}
+{"qid": "flight-hardnew-0089", "question": "What is the average speed of AA2226 from LAX to DCA in miles per minute?", "answer": "8.5"}
+{"qid": "flight-hardnew-0090", "question": "What is the total number of flights operated by JetBlue Airways on 2022-01-15?", "answer": "619"}
+{"qid": "flight-hardnew-0091", "question": "What is the total number of flights operated by Southwest Airlines Co. on 2022-07-03?", "answer": "3721"}
+{"qid": "flight-hardnew-0092", "question": "What is the total number of flights operated by Southwest Airlines Co. on 2022-05-01?", "answer": "3573"}
+{"qid": "flight-hardnew-0093", "question": "What is the total number of flights operated by Endeavor Air Inc. on 2022-01-30?", "answer": "576"}
+{"qid": "flight-hardnew-0094", "question": "What is the total number of flights operated by Delta Air Lines Inc. on 2022-07-18?", "answer": "2640"}
+{"qid": "flight-hardnew-0095", "question": "What is the total number of flights operated by Delta Air Lines Inc. on 2022-01-29?", "answer": "1433"}
+{"qid": "flight-hardnew-0096", "question": "What is the total number of flights operated by Frontier Airlines Inc. on 2022-01-28?", "answer": "414"}
+{"qid": "flight-hardnew-0097", "question": "What is the total number of flights operated by Southwest Airlines Co. on 2022-03-18?", "answer": "3437"}
+{"qid": "flight-hardnew-0098", "question": "What is the total number of flights operated by JetBlue Airways on 2022-06-10?", "answer": "726"}
+{"qid": "flight-hardnew-0099", "question": "What is the total number of flights operated by SkyWest Airlines Inc. on 2022-04-11?", "answer": "2179"}

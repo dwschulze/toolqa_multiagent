@@ -455,7 +455,7 @@ def logger_setup(log_prefix="flight-hardnew", log_dir="log", log_level=logging.I
     os.makedirs(log_dir, exist_ok=True)
 
     # Create a timestamp for the log filename
-    timestamp = datetime.now().strftime("%Y.%m.%d_%H:%M:%S")
+    timestamp = datetime.now().strftime("%Y.%m.%d_%H.%M.%S")
     log_filename = f"{log_dir}/{log_prefix}.{timestamp}.log"
 
     # Configure logging to file and console

@@ -17,7 +17,7 @@ os.makedirs('logs', exist_ok=True)
 #     config = yaml.safe_load(f.read())
 #     logging.config.dictConfig(config)
 
-timestamp = datetime.datetime.now().strftime("%Y.%m.%d_%H:%M:%S")
+timestamp = datetime.datetime.now().strftime("%Y.%m.%d_%H.%M.%S")
 with open('logging_config.yaml', 'r') as f:
     config = yaml.safe_load(f)
     # Add timestamps to .log file names

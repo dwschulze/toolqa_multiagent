@@ -78,6 +78,11 @@ def solve_agenda_questions(loaded_questions, args):
     agenda_questions, _ = toolqa_agent_utils.separate_questions(loaded_questions)
     agenda.agenda_agent.solve_questions(agenda_questions, args)
 
+# models
+# gpt-3.5-turbo
+# gpt-4o
+# gpt-4o-mini
+
 # --questions is a tuple of the form domain,hardness,start_index,num_questions that is
 # comma separated with no spaces.
 # python flight_main.py --questions flight,easy,15,15 --questions agenda,hard,10,20

@@ -1,4 +1,3 @@
-import json
 import logging
 import os
 import re
@@ -14,30 +13,48 @@ import data_utils
 import toolqa_agent_utils
 
 logger = logging.getLogger(__name__)
+# models
+
+# models
+# GPT_35="gpt-3.5"
+GPT_35_TURBO="gpt-3.5-turbo"
+GPT_4O="gpt-4o"
+GPT_4o_MINI="gpt-4o-mini"
+
+# gpt_35_input = 0.0005 # per 1K tokens
+# gpt_35_output = 0.0015 # per 1K tokens
+gpt_35_turbo_input_cost = 0.0005 # per 1K tokens
+gpt_35_turbo_output_cost = 0.0015 # per 1K tokens
+gpt_4o_input_cost = 0.0025 # per 1K tokens
+gpt_4o_output_cost = 0.01 # per 1K tokens
+
 
 
 # First define a base version of the agent.  The prompt template and react_examples
 # are set in initialize_flight_sql_agent.
 class FlightReActAgent:
-    def __init__(self,
-                 args,
-                 max_steps: int = 20,
-                 ) -> None:
+    def __init__(self, args, max_steps: int = 20) -> None:
+        self.agent_prompt = None
+        self.answer = ''
         self.args = args
+        self.correct_answer = ''
+        self.excess_tokens = {}
+        self.finished = False
+        self.max_steps = max_steps
+        self.max_tokens = 6000
+        self.model_name = args.model
         self.question = ''
         self.question_id = ''
-        self.answer = ''
-        self.correct_answer = ''
-        self.max_steps = max_steps
-        self.agent_prompt = None
-        self.model_name = args.model
-        self.step_n = 0
-        self.finished = False
-        self.scratchpad = ''
-        self.solve_question_log = {}
         self.react_examples = None
-        self.max_tokens = 6000
-        self.excess_tokens = {}
+        self.step_n = 0
+        self.scratchpad = ''
+        # self.solve_question_log = {}
+        # self.tokens_used = 0
+        self.tokens_sent = 0
+        self.tokens_sent_cost = gpt_4o_input_cost
+        self.tokens_received_cost = gpt_4o_output_cost
+        self.tokens_received = 0
+        self.total_cost = 0.0
 
         if self.model_name.endswith("-instruct"):
             # For instruct/completion models
@@ -58,6 +75,11 @@ class FlightReActAgent:
                 openai_api_key=os.environ['OPENAI_API_KEY'])
             logger.info("Using ChatOpenAI (chat model)")
 
+        if self.model_name == GPT_35_TURBO:
+            self.tokens_received_cost = gpt_35_turbo_output_cost
+            self.tokens_sent_cost = gpt_35_turbo_input_cost
+
+
         try:
             self.enc = tiktoken.encoding_for_model(self.model_name)
         except KeyError:
@@ -76,7 +98,7 @@ class FlightReActAgent:
             msg = f"Question dictionary must contain either 'qid' or 'id' key: {question_dict}"
             logger.error(msg)
             self.answer = msg
-            self.solve_question_log['error_msg'] = msg
+            # self.solve_question_log['error_msg'] = msg
             self.finished = True
 
         halted = self.is_halted()
@@ -177,6 +199,7 @@ class FlightReActAgent:
             if self.llm.__class__.__name__ == "OpenAI":  # Completion model
                 # Use invoke for newer versions of LangChain
                 response = self.llm.invoke(prompt)
+                self.update_token_usage(response)
                 return response.strip()
             else:  # Chat model
                 messages = [HumanMessage(content=prompt)]
@@ -222,14 +245,16 @@ class FlightReActAgent:
             return "Invalid", f"Could not parse: {action_str}"
 
     def reset(self):
-        self.question = ''
-        self.question_id = ''
         self.answer = ''
         self.correct_answer = ''
-        self.step_n = 0
         self.finished = False
+        self.question = ''
+        self.question_id = ''
         self.scratchpad = ''
-        self.solve_question_log = {}
+        self.step_n = 0
+        self.tokens_sent = 0
+        self.tokens_received = 0
+        self.total_cost = 0.0
 
     def is_finished(self) -> bool:
         return self.finished
@@ -239,6 +264,7 @@ class FlightReActAgent:
 
     def is_halted(self) -> bool:
         n = len(self.enc.encode(self.get_updated_agent_prompt()))
+        self.tokens_used += n
         if n > self.max_tokens:
             self.excess_tokens[self.question_id] = n
             logger.info(f"{n} tokens for {self.question_id}")
@@ -296,20 +322,38 @@ class FlightReActAgent:
         # Apply the rest of your normalization
         return self.normalize_answer(answer_str) == self.normalize_answer(key_str)
 
+    def update_token_usage(self, response):
+        # Access token usage from the response metadata
+        if hasattr(response, 'response_metadata'):
+            usage = response.response_metadata.get('token_usage', {})
+            prompt_tokens = usage.get('prompt_tokens', 0)
+            completion_tokens = usage.get('completion_tokens', 0)
+            # Track tokens
+            self.tokens_sent += prompt_tokens
+            self.tokens_received += completion_tokens
+
     def _save_solve_question_log(self):
         dir_name = "solve_question_logs"
         os.makedirs(dir_name, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
         log_file_name = f"{timestamp}-{self.question_id}.json"
         log_path = os.path.join(dir_name, log_file_name)
-        with open(log_path, "w", encoding="utf-8") as f:
-            json.dump(self.solve_question_log, f, indent=2)
+        # with open(log_path, "w", encoding="utf-8") as f:
+        #     json.dump(self.solve_question_log, f, indent=2)
         logger.info(f"solve_question_log saved to {log_path}")
 
-    def log_max_token_count(self):
-        # logger.info(f"Questions that used excessive tokens:\n{self.excess_tokens}")
-        formatted_dict = "\n".join([f"  {key}: {value}" for key, value in self.excess_tokens.items()])
-        logger.info(f"Questions that used excessive tokens:\n{formatted_dict}")
+    def log_token_use_cost(self):
+        input_cost = self.tokens_sent / 1000 * self.tokens_sent_cost
+        output_cost = self.tokens_received / 1000 * self.tokens_received_cost
+        self.total_cost += input_cost + output_cost
+        logger.info(f"model: {self.model_name}")
+        logger.info(f"Tokens - Sent: {self.tokens_sent}, Received: {self.tokens_received}")
+        logger.info(f"Cost - Sent: {input_cost:.6f}, Received: {output_cost:.6f}, Total: ${self.total_cost:.6f}")
+
+        if self.excess_tokens: # log if not empty
+            formatted_dict = "\n".join([f"  {key}: {value}" for key, value in self.excess_tokens.items()])
+            logger.info(f"Questions that used excessive tokens:\n{formatted_dict}")
+
 
 
 # The database used for this code has all columns as varchar even if they contain numeric data.
@@ -552,6 +596,6 @@ def solve_questions(questions, args):
     logger.info(f"{percentage:.2f}% {num_correct} correct of {len(results)} questions.")
     formatted_list = "\n".join([f"  {item['question_id']}, {item['question']}, {item['final_answer']}, {item['expected_answer']}" for i, item in enumerate(incorrect)])
     logger.info(f"Incorrect answers:\n{formatted_list}")
-    flight_agent.log_max_token_count()
+    flight_agent.log_token_use_cost()
 
     return None

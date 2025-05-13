@@ -71,13 +71,15 @@ class YelpReActAgent:
         self.logger.info(f"Executing action: {action_string}")
 
         pattern = r'^\s*(\w+)\[(.*?)\]\s*$'
-        match = re.match(pattern, action_string.strip())
+        match = re.match(pattern, action_string.strip(), re.DOTALL | re.IGNORECASE)
         if not match:
             error_msg = "Invalid action format. Use ToolName[arguments]."
             return None, error_msg
 
         action_type = match.group(1)
         argument = match.group(2)
+        # self.logger.info(f"[TOOL]: {action_type}")
+        # self.logger.info(f"[Argument]: {argument}")
 
         if action_type == "Calculate":
             result = WolframAlphaCalculator(argument)
@@ -142,10 +144,10 @@ You must follow the exact protocol and output format described below. Accuracy i
    - categories: categories the business is in. could be multiple categoies like "Shipping Centers, Printing Services"
    - hours: hours of operation.
 
-2. Use the tool: `SearchDB[sql_statement]`
+2. Use the tool: SearchDB[sql_statement]
 
    - All information must be passed inside a **single unquoted string**, e.g.:
-     ✅ `SearchDB[select count(*) from yelp.yelp_data where categories like '%Printing Services%' and city='Boise']`
+     ✅ SearchDB[select count(*) from yelp.yelp_data where categories like '%Printing Services%' and city='Boise']
 
    - Write proper sql statement based on the question and the table schema.
 
@@ -153,17 +155,17 @@ You must follow the exact protocol and output format described below. Accuracy i
 
 4. If you need to do additional calculations after you retrive the data from the database table, you can use:
    - Calculate[formula], which calculates the formula and returns the result.
-   - PythonInterpreter[Python], which interprets the Python code and returns the result. 
+   - PythonInterpreter[code], which interprets the Python code and returns the result. 
    
-5. Read the Observation output and find the **precise** value that answers the question.
+5. Read the Observation output and find the **precise** value that answers the question. Don't give extra information.
 
 6. Output the answer using:
-   `Action N: Finish[ANSWER]`
+   Action N: Finish[ANSWER]
 
    🔹 Format rules for answers:
    - is_open: No for 0; Yes for 1
    - hours: 'Monday': '8:30-18:0', 'Tuesday': '8:30-18:0', 'Wednesday': '8:30-18:0', 'Thursday': '8:30-18:0', 'Friday': '8:30-18:0', 'Saturday': '9:0-16:0'
-   - star rating: numer with one demical point
+   - star rating: float number
    - review count: integer
 
 7. If you need to write python code, make sure to use "ans" as the return variable.
@@ -172,14 +174,29 @@ You must follow the exact protocol and output format described below. Accuracy i
 
 9. If the attributes the question is asking about is not in the data, you can assume the answer is No.
 
+10. For calculating averages such as average review counts or average star ratings, keep the result with two decimal points, i.e. 2.80 -> 2.8; 1.343 -> 1.34.
+
+11. If the question is asking about something within certain mile radius of an address or a business, you should query lat and lon from the database using the name or address, then use the lat, lon and Haversine formula in sql to find the result.
+
+12. If the calculations can be done in the database with sql statement, you should do that instead of using other tools.
+
+13. If you need to use PythonInterpreter, DO NOT put quotes around the code.
+
+14. If the question is asking for a business, just respond with the business name. Do not offer extra info like address.
+
 --------------------------------------------------
 <EXAMPLES>
 
 ✅ GOOD ACTION FORMATS:
 
-- `SearchDB[SELECT stars FROM yelp.yelp_data where name='The UPS Store' and postal_code='63123']`
-- `SearchDB[SELECT count(*) FROM yelp.yelp_data where is_open=1 and city='Affton']`
-- `Calculate[mean(25, 12)]`
+- SearchDB[SELECT stars FROM yelp.yelp_data where name='The UPS Store' and postal_code='63123']
+- SearchDB[SELECT count(*) FROM yelp.yelp_data where is_open=1 and city='Affton']
+- Calculate[mean(25, 12)]
+- PythonInterpreter[from geopy.distance import geodesic\nloc1 = (41.49008, -71.312796)\nloc2 = (41.499498, -81.695391)\nans = geodesic(loc1, loc2).miles]
+
+❌ BAD FORMATS:
+
+- PythonInterpreter["import math\nans=math.sqrt(4)"] ← Wrong: quotes around string
 
 --------------------------------------------------
 <WORKFLOW FORMAT>
@@ -211,7 +228,7 @@ Important:
 Available Tools:
 (1) SearchDB[sql_statement]
 (2) Calculate[formula]
-(3) PythonInterpreter[Python]
+(3) PythonInterpreter[code]
 (4) Finish[ANSWER]
 
 Your mission: Return the correct answer string using the exact format, or retry intelligently.
@@ -281,6 +298,7 @@ Your mission: Return the correct answer string using the exact format, or retry 
 
                 response_message = response.choices[0].message
                 content = response_message.content
+                content = content.replace("PAUSE","")
                 step_log["response"] = response.model_dump()
                 step_log["api_time"] = end_time - start_time
 
@@ -349,6 +367,33 @@ Your mission: Return the correct answer string using the exact format, or retry 
                         self.logger.warning(f"No action or finish found in response: {content}")
                         step_log["error"] = "No action found in response"
                         self.logger.info("ERROR: No action or finish found in response")
+                
+                elif action_match:
+                    action = action_match.group(1).strip()
+                    action = action.replace('\n', ' ')
+                    scratchpad += f"\nAction {current_step}: {action}"
+                    step_log["action"] = action
+
+                    self.logger.info(f"Action {current_step}: {action}")
+
+                    action_type, execution_result = self.execute_tool(action)
+                    if action_type != "Finish":
+                        observation = execution_result
+                        scratchpad += f"\nObservation {current_step}: {observation}"
+                        step_log["observation"] = observation
+
+                        self.logger.info(f"Observation {current_step}: {observation}")
+                    else:
+                        final_answer = execution_result
+                        formatted_answer = format_answer(final_answer)
+                        if formatted_answer != final_answer:
+                            final_answer = formatted_answer
+                        scratchpad += f"\nAction {current_step}: Finish[{final_answer}]"
+
+                        step_log["action"] = f"Finish[{final_answer}]"
+
+                        self.logger.info(f"Final Answer: {final_answer}")
+                        terminated = True
 
                 else:
                     # Check direct finish
@@ -410,7 +455,7 @@ Your mission: Return the correct answer string using the exact format, or retry 
                 self.logger.info(f"Extracted final answer: {final_answer}")
 
         is_correct = False
-        if expected_answer and final_answer:
+        if final_answer:
             is_correct = exact_match(final_answer, expected_answer)
             if is_correct:
                 self.logger.info(f"CORRECT: '{final_answer}' matches expected '{expected_answer}'")

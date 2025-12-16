@@ -3,13 +3,19 @@ import itertools
 import logging
 import logging.config
 import os
+import sys
 import datetime
+from pathlib import Path
 
 import yaml
 from jsonlines import jsonlines
 
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent))
+
 import toolqa_agent_utils
-from toolqa_multiagent import agenda, flight
+from flight import flight_agent
+from agenda import agenda_agent
 
 os.makedirs('logs', exist_ok=True)
 
@@ -68,15 +74,16 @@ def load_questions(questions_params):
 
 def solve_flight_questions(loaded_questions, args):
     _, flight_questions = toolqa_agent_utils.separate_questions(loaded_questions)
-    flight.flight_agent.solve_questions(flight_questions, args)
+    flight_agent.solve_questions(flight_questions, args)
 
 def solve_flight_questions_dataframe(loaded_questions, args):
     _, flight_questions = toolqa_agent_utils.separate_questions(loaded_questions)
-    flight.flight_agent_dataframe.solve_questions(flight_questions, args)
+    from flight import flight_agent_dataframe
+    flight_agent_dataframe.solve_questions(flight_questions, args)
 
 def solve_agenda_questions(loaded_questions, args):
     agenda_questions, _ = toolqa_agent_utils.separate_questions(loaded_questions)
-    agenda.agenda_agent.solve_questions(agenda_questions, args)
+    agenda_agent.solve_questions(agenda_questions, args)
 
 # models
 # gpt-3.5-turbo

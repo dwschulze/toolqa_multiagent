@@ -4,11 +4,11 @@ import re
 import string
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, Optional
+from typing import Dict, Optional, List, Tuple
 
 import tiktoken
-from langchain.prompts import PromptTemplate
-from langchain.schema import HumanMessage
+from langchain_core.prompts import PromptTemplate
+from langchain_core.messages import HumanMessage
 from langchain_openai import OpenAI
 
 import data_utils
@@ -23,12 +23,12 @@ GPT_35_TURBO="gpt-3.5-turbo"
 GPT_4O="gpt-4o"
 GPT_4o_MINI="gpt-4o-mini"
 
-# gpt_35_input = 0.0005 # per 1K tokens
-# gpt_35_output = 0.0015 # per 1K tokens
-gpt_35_turbo_prompt_cost = 0.0005 # per 1K tokens
-gpt_35_turbo_completion_cost = 0.0015 # per 1K tokens
-gpt_4o_prompt_cost = 0.0025 # per 1K tokens
-gpt_4o_completion_cost = 0.01 # per 1K tokens
+# gpt_35_input = 0.0005 # dollars per 1K tokens
+# gpt_35_output = 0.0015 # dollars per 1K tokens
+gpt_35_turbo_prompt_cost = 0.0005 # dollars per 1K tokens
+gpt_35_turbo_completion_cost = 0.0015 # dollars per 1K tokens
+gpt_4o_prompt_cost = 0.0025 # dollars per 1K tokens
+gpt_4o_completion_cost = 0.01 # dollars per 1K tokens
 
 @dataclass
 class TokenUsage:
@@ -45,6 +45,10 @@ class TokenUsage:
 # are set in initialize_flight_sql_agent.
 class FlightReActAgent:
     def __init__(self, args, max_steps: int = 20) -> None:
+        if args.model not in [GPT_35_TURBO, GPT_4O]:
+            logger.error(f"Invalid model: {args.model}")
+            raise ValueError(f"Invalid model: {args.model}. Must be either {GPT_35_TURBO} or {GPT_4O}")
+
         self.agent_prompt = None
         self.answer = ''
         self.args = args
@@ -90,13 +94,6 @@ class FlightReActAgent:
             self.tokens_completion_cost = gpt_35_turbo_completion_cost
             self.tokens_prompt_cost = gpt_35_turbo_prompt_cost
 
-
-        try:
-            self.enc = tiktoken.encoding_for_model(self.model_name)
-        except KeyError:
-            # Fallback to cl100k_base for newer models that might not have a specific encoder
-            self.enc = tiktoken.get_encoding("cl100k_base")
-
     def answer_question(self, question_dict: dict) -> dict:
         self.reset()
         self.question = question_dict['question']
@@ -112,12 +109,10 @@ class FlightReActAgent:
             # self.solve_question_log['error_msg'] = msg
             self.finished = True
 
-        # reset with question_id
+        # reset self.token_usage for new question_id
         self.token_usage = TokenUsage(self.question_id)
         self.token_usage_for_question_id[self.question_id] = self.token_usage
 
-        # halted = self.is_halted()
-        # finished = self.is_finished()
         while not self.exceeded_limits() and not self.is_finished():
             self.step()
 
@@ -244,6 +239,7 @@ class FlightReActAgent:
             raise
 
     def get_updated_agent_prompt(self) -> str:
+        # self.agent_prompt is the PromptTemplate with FLIGHT_PROMPTS
         return self.agent_prompt.format(
             examples=self.react_examples,  # FLIGHT_FEWSHOT
             question=self.question,
@@ -307,9 +303,6 @@ class FlightReActAgent:
 
         return white_space_fix(remove_articles(remove_punc(lower(s))))
 
-    # def normalized_match(self, answer, key) -> bool:
-    #     return self.normalize_answer(str(answer)) == self.normalize_answer(str(key))
-
     def normalized_match(self, answer, key) -> bool:
         """Match answers ignoring formatting differences"""
         # First convert both to strings
@@ -355,15 +348,34 @@ class FlightReActAgent:
         else:
             return False
 
-    def _save_solve_question_log(self):
-        dir_name = "solve_question_logs"
-        os.makedirs(dir_name, exist_ok=True)
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
-        log_file_name = f"{timestamp}-{self.question_id}.json"
-        log_path = os.path.join(dir_name, log_file_name)
-        # with open(log_path, "w", encoding="utf-8") as f:
-        #     json.dump(self.solve_question_log, f, indent=2)
-        logger.info(f"solve_question_log saved to {log_path}")
+    def get_top_n_questions_by_tokens(self, n: int) -> List[Tuple[str, int, int, int]]:
+        """
+        Get the top n question IDs based on total number of tokens used.
+
+        Args:
+            n: Number of top questions to return
+
+        Returns:
+            List of tuples containing (question_id, prompt_tokens, completion_tokens, total_tokens)
+            sorted by highest total token usage
+        """
+        # Create a list of (question_id, prompt_tokens, completion_tokens, total_tokens) tuples
+        question_token_details = []
+
+        for question_id, token_usage in self.token_usage_for_question_id.items():
+            prompt_tokens = token_usage.prompt_tokens
+            completion_tokens = token_usage.completion_tokens
+            total_tokens = prompt_tokens + completion_tokens
+
+            question_token_details.append(
+                (question_id, prompt_tokens, completion_tokens, total_tokens)
+            )
+
+        # Sort by total tokens (index 3) in descending order
+        question_token_details.sort(key=lambda x: x[3], reverse=True)
+
+        # Return the top n entries
+        return question_token_details[:n]
 
     def log_token_use_cost(self):
         for qid, question in self.token_usage_for_question_id.items():
@@ -376,6 +388,11 @@ class FlightReActAgent:
         logger.info(f"model: {self.model_name}")
         logger.info(f"Tokens - Sent: {self.tokens_prompt}, Received: {self.tokens_completion}")
         logger.info(f"Cost - Sent: {prompt_cost:.6f}, Received: {completion_cost:.6f}, Total: ${self.total_cost:.6f}")
+
+        logger.info("Top token users:")
+        top_token_users = self.get_top_n_questions_by_tokens(5)
+        for question_id, prompt_tokens, completion_tokens, total_tokens in top_token_users:
+            logger.info(f"  Question {question_id}: {prompt_tokens} prompt + {completion_tokens} completion = {total_tokens} total")
 
         if self.excess_tokens: # log if not empty
             formatted_dict = "\n".join([f"  {key}: {value}" for key, value in self.excess_tokens.items()])
@@ -582,7 +599,7 @@ Here are some examples:
 
 Question: {question}{scratchpad}"""
 
-
+# PromptTemplate examples holds the FEW_SHOTS
 flight_agent_prompt = PromptTemplate(
     input_variables=["examples", "question", "scratchpad"],
     template=FLIGHT_PROMPTS,
